@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sabareesh.S — Floating Personal Assistant</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      color: #00f7ff;
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.5s ease;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(0,247,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,247,255,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 8s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0,50,80,0.6) 0%, #000 70%);
+      z-index: 0;
+      transition: background 0.5s ease;
+    }
+
+    body.listening::after {
+      background: radial-gradient(ellipse at center, rgba(0,80,50,0.6) 0%, #000 70%);
+    }
+    body.thinking::after {
+      background: radial-gradient(ellipse at center, rgba(80,60,0,0.6) 0%, #000 70%);
+    }
+    body.speaking::after {
+      background: radial-gradient(ellipse at center, rgba(80,0,40,0.6) 0%, #000 70%);
+    }
+
+    /* Primary layout wrapper */
+    .container {
+      position: fixed;
+      bottom: 50%;
+      right: 50%;
+      transform: translate(50%, 50%);
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      width: 450px;
+      max-width: 90vw;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    /* Dynamic Widget Transformation (Docks to bottom-right) */
+    body.widget-mode .container {
+      bottom: 25px;
+      right: 25px;
+      transform: translate(0, 0);
+      width: 340px;
+      gap: 15px;
+      background: rgba(0, 10, 20, 0.9);
+      border: 1px solid rgba(0, 247, 255, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 0 35px rgba(0, 247, 255, 0.2);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Circular Canvas Visualizer Wrapper */
+    .canvas-container {
+      width: 260px;
+      height: 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    body.widget-mode .canvas-container {
+      width: 180px;
+      height: 180px;
+    }
+
+    #visualizerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    /* PIP Mode Launch Button */
+    .pip-trigger-btn {
+      background: rgba(0, 247, 255, 0.1);
+      border: 1px solid rgba(0, 247, 255, 0.4);
+      color: #00f7ff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      display: none;
+      transition: all 0.3s ease;
+      margin-top: 5px;
+    }
+
+    body.widget-mode .pip-trigger-btn {
+      display: inline-block;
+    }
+
+    .pip-trigger-btn:hover {
+      background: #00f7ff;
+      color: #000;
+      box-shadow: 0 0 15px #00f7ff;
+      transform: scale(1.05);
+    }
+
+    /* Sub-Titles and identity labels */
+    .title {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00f7ff, #ffffff, #0080ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: flicker 5s ease-in-out infinite;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    body.widget-mode .title {
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.7; }
+      97% { opacity: 1; }
+      98% { opacity: 0.5; }
+      99% { opacity: 1; }
+    }
+
+    .subtitle {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.4em;
+      color: rgba(0,247,255,0.6);
+      text-transform: uppercase;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    body.widget-mode .subtitle {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+    }
+
+    body.listening .subtitle { color: rgba(0,255,136,0.6); }
+    body.thinking .subtitle { color: rgba(255,204,0,0.6); }
+    body.speaking .subtitle { color: rgba(255,0,119,0.6); }
+
+    /* Floating terminal typing greeting console */
+    .greeting {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      color: rgba(0,247,255,0.8);
+      border-right: 2px solid #00f7ff;
+      white-space: normal;
+      overflow: hidden;
+      width: fit-content;
+      max-width: 80vw;
+      min-height: 24px;
+      margin: 0 auto;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+      animation: blink-cursor 0.75s step-end infinite;
+    }
+
+    body.widget-mode .greeting {
+      font-size: 0.8rem;
+      max-width: 100%;
+    }
+
+    body.listening .greeting { color: rgba(0,255,136,0.9); border-right-color: #00ff88; }
+    body.thinking .greeting { color: rgba(255,204,0,0.9); border-right-color: #ffcc00; }
+    body.speaking .greeting { color: rgba(255,0,119,0.9); border-right-color: #ff0077; }
+
+    @keyframes blink-cursor {
+      50% { border-color: transparent; }
+    }
+
+    /* Screen edge bracket borders */
+    .corner {
+      position: fixed;
+      width: 60px; height: 60px;
+      border-color: rgba(0,247,255,0.4);
+      border-style: solid;
+      z-index: 5;
+      transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .corner.tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+
+    body.widget-mode .corner {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.listening .corner { border-color: rgba(0,255,136,0.4); }
+    body.thinking .corner { border-color: rgba(255,204,0,0.4); }
+    body.speaking .corner { border-color: rgba(255,0,119,0.4); }
+
+    /* Overlay Scanlines */
+    .scanline {
+      position: fixed;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,247,255,0.3), transparent);
+      animation: scan 6s linear infinite;
+      z-index: 5;
+    }
+
+    @keyframes scan {
+      0% { top: -2px; }
+      100% { top: 100vh; }
+    }
+
+    /* Background Ambient Starfields */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: #00f7ff;
+      border-radius: 50%;
+      opacity: 0;
+      animation: float var(--dur) linear var(--delay) infinite;
+      left: var(--x);
+      transition: background 0.5s ease;
+    }
+    body.listening .particle { background: #00ff88; }
+    body.thinking .particle { background: #ffcc00; }
+    body.speaking .particle { background: #ff0077; }
+
+    @keyframes float {
+      0% { bottom: -10px; opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.5; }
+      100% { bottom: 110vh; opacity: 0; }
+    }
+
+    #pipVideo {
+      display: none;
+    }
+
+    /* Sleek configuration buttons */
+    .control-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 1000;
+      transition: opacity 0.5s;
+    }
+    body.widget-mode .control-panel {
+      opacity: 0.7;
+    }
+    body.widget-mode .control-panel:hover {
+      opacity: 1;
+    }
+
+    .icon-btn {
+      background: rgba(0, 10, 20, 0.8);
+      border: 1px solid rgba(0, 247, 255, 0.3);
+      color: #00f7ff;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+      box-shadow: 0 0 10px rgba(0, 247, 255, 0.1);
+    }
+    .icon-btn:hover {
+      background: #00f7ff;
+      color: #000;
+      box-shadow: 0 0 15px #00f7ff;
+      transform: scale(1.05);
+    }
+
+    /* Modal dialog layout for API keys and helpful notifications */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: rgba(0, 15, 30, 0.95);
+      border: 1px solid rgba(0, 247, 255, 0.4);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 480px;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(0, 247, 255, 0.3);
+      color: #fff;
+    }
+
+    .modal-title {
+      font-family: 'Orbitron', monospace;
+      color: #00f7ff;
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(0, 247, 255, 0.2);
+      padding-bottom: 10px;
+    }
+
+    .modal-body p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 15px;
+      color: #a5d7e8;
+    }
+
+    .modal-body input {
+      width: 100%;
+      background: rgba(0, 30, 60, 0.5);
+      border: 1px solid rgba(0, 247, 255, 0.4);
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      outline: none;
+    }
+    .modal-body input:focus {
+      border-color: #00f7ff;
+      box-shadow: 0 0 10px rgba(0, 247, 255, 0.3);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .solid-btn {
+      background: #00f7ff;
+      color: #000;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .solid-btn:hover {
+      box-shadow: 0 0 15px #00f7ff;
+      transform: translateY(-2px);
+    }
+
+    .text-btn {
+      background: transparent;
+      color: #00f7ff;
+      font-family: 'Orbitron', monospace;
+      padding: 10px 20px;
+      border: 1px solid rgba(0,247,255,0.3);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .text-btn:hover {
+      background: rgba(0, 247, 255, 0.1);
+    }
+
+    /* Tip box highlights */
+    .tip-box {
+      background: rgba(0, 255, 136, 0.05);
+      border-left: 3px solid #00ff88;
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 0.85rem !important;
+      color: #00ff88 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen Corner Bracket Decorations -->
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+  <div class="scanline"></div>
+
+  <!-- Ambient Starfield Generator Panel -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Desktop Configuration Toolbelt -->
+  <div class="control-panel">
+    <!-- Help Button explaining local Chrome Permission fix -->
+    <button class="icon-btn" id="helpTrigger" title="Mic Permission Solutions">?</button>
+    <!-- Live Gemini API settings key manager -->
+    <button class="icon-btn" id="settingsTrigger" title="Gemini Core Configuration">&#9881;</button>
+  </div>
+
+  <!-- Hidden video rendering target for active PiP viewport stream -->
+  <video id="pipVideo" autoplay muted playsinline></video>
+
+  <!-- Main Assistant Console Base -->
+  <div class="container" id="mainContainer">
+    <!-- Centerpiece Interactive Canvas Visualizer -->
+    <div class="canvas-container" id="canvasWrapper" title="Click to Initialize Communications Core">
+      <canvas id="visualizerCanvas" width="300" height="300"></canvas>
+    </div>
+
+    <!-- Identity and Title Modules -->
+    <div>
+      <div class="title">Sabareesh.S</div>
+      <div class="subtitle" id="systemSub">Personal Assistant · AI Core v2.0</div>
+    </div>
+
+    <!-- Interactive Console Subtitles Log -->
+    <div class="greeting" id="terminalGreeting">CLICK CORE TO BOOT SYSTEM</div>
+
+    <!-- Spatial Floating PiP controller -->
+    <button class="pip-trigger-btn" id="pipBtn">FLOAT OVER SCREEN</button>
+  </div>
+
+  <!-- SETTINGS MODAL DIALOG -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content">
+      <div class="modal-title">GEMINI CORE KEY</div>
+      <div class="modal-body">
+        <p>Input your personal Gemini API key here. The key is saved locally in your browser memory and will never be shared anywhere.</p>
+        <input type="text" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+        <p class="tip-box">If left blank, the assistant will boot using an offline "Simulation Core" fallback so you can still chat immediately!</p>
+      </div>
+      <div class="btn-row">
+        <button class="text-btn" id="closeSettings">Cancel</button>
+        <button class="solid-btn" id="saveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIC PERMISSION INFO MODAL -->
+  <div class="modal" id="helpModal">
+    <div class="modal-content">
+      <div class="modal-title">MIC PERMISSION SOLUTIONS</div>
+      <div class="modal-body">
+        <p><strong>Running locally via "file://" ?</strong><br>Chrome blocks permission memory for local files. It will ask for mic access every single time.</p>
+        <div class="tip-box">
+          <strong>Quick Fix:</strong> Use VS Code's "Live Server" extension, run a quick python server (<code>python -m http.server</code>), or upload this HTML to a free hosting site (like GitHub Pages or Netlify). This ensures you only have to click "Allow" exactly once!
+        </div>
+        <p><strong>Microphone mute guard:</strong> Once booted, the assistant will stay on. When speaking, its ears are muted programmatically in the background so it never hears its own echoes.</p>
+      </div>
+      <div class="btn-row">
+        <button class="solid-btn" id="closeHelp">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STREAMING_CHUNK: Initializing ambient starfields and sound FX generators ---
+    const particleContainer = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.setProperty('--x', Math.random() * 100 + 'vw');
+      p.style.setProperty('--dur', (6 + Math.random() * 10) + 's');
+      p.style.setProperty('--delay', (Math.random() * 8) + 's');
+      p.style.width = (Math.random() > 0.7 ? 3 : 2) + 'px';
+      p.style.height = p.style.width;
+      particleContainer.appendChild(p);
+    }
+
+    // Generates genuine high-tech sound waves entirely in client scripts
+    let audioCtx = null;
+    function playCyberBeep(frequency, duration, type = "sine", volume = 0.1) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.type = type;
+        osc.frequency.value = frequency;
+        
+        gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn("Audio Context synth blocked or unsupported:", e);
+      }
+    }
+
+    function playBootSoundSequence() {
+      playCyberBeep(300, 0.15, "triangle", 0.08);
+      setTimeout(() => playCyberBeep(600, 0.15, "triangle", 0.08), 80);
+      setTimeout(() => playCyberBeep(1200, 0.4, "sine", 0.05), 160);
+    }
+
+    function playBeepConfirm() {
+      playCyberBeep(987.77, 0.1, "sine", 0.03);
+    }
+
+    let apiKey = localStorage.getItem('gemini_api_key') || "";
+    document.getElementById('apiKeyInput').value = apiKey;
+
+    const settingsModal = document.getElementById('settingsModal');
+    const helpModal = document.getElementById('helpModal');
+
+    document.getElementById('settingsTrigger').addEventListener('click', () => {
+      playBeepConfirm();
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || "";
+      settingsModal.classList.add('show');
+    });
+
+    document.getElementById('closeSettings').addEventListener('click', () => {
+      playBeepConfirm();
+      settingsModal.classList.remove('show');
+    });
+
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      playBootSoundSequence();
+      const enteredKey = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('gemini_api_key', enteredKey);
+      apiKey = enteredKey;
+      settingsModal.classList.remove('show');
+      dynamicType("Cognitive matrices updated successfully.");
+    });
+
+    document.getElementById('helpTrigger').addEventListener('click', () => {
+      playBeepConfirm();
+      helpModal.classList.add('show');
+    });
+
+    document.getElementById('closeHelp').addEventListener('click', () => {
+      playBeepConfirm();
+      helpModal.classList.remove('show');
+    });
+
+    const canvas = document.getElementById('visualizerCanvas');
+    const ctx = canvas.getContext('2d');
+    const pipVideo = document.getElementById('pipVideo');
+    const pipBtn = document.getElementById('pipBtn');
+    let pipActive = false;
+
+    // --- INTELLIGENT COMPANION BRAIN ROUTER ---
+    const sysPrompt = "You are Sabareesh's custom ultra-advanced cybernetic AI voice assistant. Answer Sabareesh's questions. Always keep your replies concise, friendly, conversational, direct, and under 2-3 sentences. Speak naturally as a voice interface. Do NOT use markdown formatting, markdown stars, list items, bullets, or headers, as they sound strange when spoken aloud.";
+
+    async function queryGemini(userQuery) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: sysPrompt }] }
+      };
+
+      let delay = 1000;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from terminal mainframe.";
+          }
+        } catch (error) {}
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+
+      if (!apiKey) {
+        return querySimulationCore(userQuery);
+      }
+      return "Mainframe key failed to respond. I will run backup protocols: " + querySimulationCore(userQuery);
+    }
+
+    function querySimulationCore(userQuery) {
+      const input = userQuery.toLowerCase();
+      if (input.includes('hello') || input.includes('hey') || input.includes('hi')) {
+        return "Hello Sabareesh. This is your simulation core interface. I am monitoring your vocal input perfectly.";
+      }
+      if (input.includes('status') || input.includes('system')) {
+        return "All systems are green. Simulation pipelines are active. Input your Gemini API Key in settings to activate full intelligence.";
+      }
+      if (input.includes('who are you') || input.includes('your name')) {
+        return "I am your personal AI assistant. Right now I am running on local backup matrix.";
+      }
+      return `I received your command, Sabareesh. To process complex statements, please save your API key in the gear settings.`;
+    }
+
+    const terminalGreeting = document.getElementById('terminalGreeting');
+    let typeInterval = null;
+    let currentSubtitleText = "CLICK CORE TO BOOT SYSTEM";
+
+    function dynamicType(text, callback) {
+      currentSubtitleText = text;
+      if (typeInterval) clearInterval(typeInterval);
+      terminalGreeting.innerText = "";
+      let index = 0;
+      
+      typeInterval = setInterval(() => {
+        if (index < text.length) {
+          terminalGreeting.innerText += text[index];
+          index++;
+        } else {
+          clearInterval(typeInterval);
+          if (callback) callback();
+        }
+      }, 15); // Faster typewriter speed for voice assistant responses
+    }
+
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const systemSub = document.getElementById('systemSub');
+
+    // --- STREAMING_CHUNK: Designing speech and text interfaces with audio debouncer safety filters ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const synth = window.speechSynthesis;
+    let recognition = null;
+    let bootCompleted = false;
+    let isRecognitionActive = false;
+
+    // States: "idle", "listening", "thinking", "speaking"
+    let currentSystemState = "idle"; 
+    let rotationAngle = 0;
+    let softwareMuteActive = false;
+
+    // Continuous voice accumulators (prevents cutoffs and records full sentences)
+    let accumulatedTranscript = "";
+    let speechDebounceTimeout = null;
+
+    function drawCanvasPipeline() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      
+      ctx.fillStyle = "#010810";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.strokeStyle = "rgba(0, 247, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for(let x=0; x<canvas.width; x+=30) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for(let y=0; y<canvas.height; y+=30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      let themeColor = "#00f7ff";
+      let secondaryColor = "#0040ff";
+      let darkBase = "#000030";
+      let statusLabel = "STANDBY";
+
+      if (currentSystemState === "listening") {
+        themeColor = "#00ff88";
+        secondaryColor = "#00aa50";
+        darkBase = "#002205";
+        statusLabel = "LISTENING";
+      } else if (currentSystemState === "thinking") {
+        themeColor = "#ffcc00";
+        secondaryColor = "#b38f00";
+        darkBase = "#221a00";
+        statusLabel = "PROCESSING";
+      } else if (currentSystemState === "speaking") {
+        themeColor = "#ff0077";
+        secondaryColor = "#b30052";
+        darkBase = "#220010";
+        statusLabel = "SPEAKING";
+      }
+
+      ctx.save();
+      const pulseFactor = 1 + 0.05 * Math.sin(Date.now() / 250);
+      const coreSize = 50 * pulseFactor;
+      
+      let radialGlow = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreSize);
+      radialGlow.addColorStop(0, themeColor);
+      radialGlow.addColorStop(0.6, secondaryColor);
+      radialGlow.addColorStop(1, darkBase);
+      
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreSize, 0, Math.PI * 2);
+      ctx.fillStyle = radialGlow;
+      ctx.shadowBlur = 25;
+      ctx.shadowColor = themeColor;
+      ctx.fill();
+      ctx.restore();
+
+      rotationAngle += 0.015;
+      
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotationAngle);
+      ctx.strokeStyle = "rgba(0, 247, 255, 0.2)";
+      if (currentSystemState !== "idle") ctx.strokeStyle = themeColor + "44";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 75, 0, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-rotationAngle * 1.4);
+      ctx.strokeStyle = secondaryColor + "66";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 95, 0, Math.PI * 0.8);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = themeColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      const wavePoints = 72;
+      for (let i = 0; i < wavePoints; i++) {
+        const angle = (i / wavePoints) * Math.PI * 2;
+        let offsetAmp = 2;
+        if (currentSystemState === "listening") {
+          offsetAmp = 8 * Math.sin(angle * 6 + Date.now() / 150);
+        } else if (currentSystemState === "thinking") {
+          offsetAmp = 5 * Math.sin(angle * 12 + Date.now() / 80);
+        } else if (currentSystemState === "speaking") {
+          offsetAmp = 12 * Math.abs(Math.sin(angle * 4 + Date.now() / 100));
+        } else {
+          offsetAmp = 1 * Math.sin(angle * 3 + Date.now() / 400);
+        }
+        const radius = 108 + offsetAmp;
+        const x = radius * Math.cos(angle);
+        const y = radius * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.font = "9px 'Orbitron', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("SABAREESH AI · MAIN CORE", cx, 30);
+
+      ctx.fillStyle = themeColor;
+      ctx.font = "12px 'Orbitron', monospace";
+      ctx.fillText(`[ ${statusLabel} ]`, cx, 46);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.font = "11px 'Rajdhani', sans-serif";
+      wrapTextOnCanvas(ctx, currentSubtitleText, cx, 250, 260, 14);
+
+      requestAnimationFrame(drawCanvasPipeline);
+    }
+
+    function wrapTextOnCanvas(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let lines = [];
+
+      for (let n = 0; n < words.length; n++) {
+        let testLine = line + words[n] + ' ';
+        let metrics = context.measureText(testLine);
+        let testWidth = metrics.width;
+        if (testWidth > maxWidth && n > 0) {
+          lines.push(line);
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line);
+
+      let startY = y - ((lines.length - 1) * lineHeight) / 2;
+      for (let i = 0; i < lines.length; i++) {
+        context.fillText(lines[i], x, startY + (i * lineHeight));
+      }
+    }
+
+    drawCanvasPipeline();
+
+    // --- STREAMING_CHUNK: Constructing speech logic and the continuous speech silencer buffer ---
+    pipBtn.addEventListener('click', async () => {
+      try {
+        if (!pipActive) {
+          const stream = canvas.captureStream(30);
+          pipVideo.srcObject = stream;
+          await pipVideo.play();
+          await pipVideo.requestPictureInPicture();
+          pipActive = true;
+          pipBtn.innerText = "CLOSE FLOAT VIEW";
+        } else {
+          document.exitPictureInPicture();
+        }
+      } catch (err) {
+        console.error("PiP configuration failure: ", err);
+      }
+    });
+
+    pipVideo.addEventListener('leavepictureinpicture', () => {
+      pipActive = false;
+      pipBtn.innerText = "FLOAT OVER SCREEN";
+    });
+
+    canvasWrapper.addEventListener('click', () => {
+      if (bootCompleted) return;
+      bootCompleted = true;
+      
+      playBootSoundSequence();
+
+      document.body.classList.add('widget-mode');
+      systemSub.innerText = "Personal Assistant · Active Companion";
+      
+      dynamicType("Establishing sub-vocal neural connections...", () => {
+        setTimeout(() => {
+          initializeSpeechEngine();
+        }, 500);
+      });
+    });
+
+    function initializeSpeechEngine() {
+      if (!SpeechRecognition) {
+        dynamicType("Error: Web Speech Recognition not supported in this browser.");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      
+      // Continuous allows the session to remain permanently open across pauses
+      recognition.continuous = true;
+      recognition.lang = 'en-US';
+      recognition.interimResults = true; // True interim results are required to transcribe live
+
+      recognition.onstart = () => {
+        isRecognitionActive = true;
+      };
+
+      recognition.onresult = async (event) => {
+        // If system is speaking or thinking, ignore all incoming microphone audio
+        if (softwareMuteActive || currentSystemState === 'speaking' || currentSystemState === 'thinking') {
+          return;
+        }
+
+        let interimTranscript = "";
+        let finalTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript + " ";
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+
+        // Live transcription printed in real time on dashboard
+        let liveTranscribingText = (accumulatedTranscript + finalTranscript + interimTranscript).trim();
+        if (liveTranscribingText) {
+          dynamicType(`Hearing: "${liveTranscribingText}"`);
+        }
+
+        if (finalTranscript) {
+          accumulatedTranscript += finalTranscript;
+        }
+
+        // CLEAR DEBOUNCE TIMER: User is actively talking, so reset the silence countdown
+        clearTimeout(speechDebounceTimeout);
+
+        // SILENCE DETECTION GATE: Wait for exactly 1.8 seconds of complete silence before sending to Gemini
+        speechDebounceTimeout = setTimeout(() => {
+          const finishedQuery = accumulatedTranscript.trim();
+          if (finishedQuery) {
+            accumulatedTranscript = ""; // Wipe accumulator for next turn
+            processVoiceQuery(finishedQuery);
+          }
+        }, 1800); // 1.8 seconds of silent pause acts as user's 'Send' key
+      };
+
+      recognition.onend = () => {
+        isRecognitionActive = false;
+        // Reinstate recording loop immediately if we aren't busy thinking or speaking
+        if (bootCompleted && currentSystemState !== 'speaking' && currentSystemState !== 'thinking') {
+          try {
+            recognition.start();
+          } catch (e) {}
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== 'no-speech') {
+          console.error("Voice pipeline exception warning: ", event.error);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        console.warn("Speech recognition failed to boot instantly: ", e);
+      }
+
+      // Keepalive loop that forces the speech recognizer back on if the browser shuts it down
+      setInterval(() => {
+        if (bootCompleted && !isRecognitionActive && currentSystemState !== 'speaking' && currentSystemState !== 'thinking') {
+          try {
+            recognition.start();
+          } catch (e) {}
+        }
+      }, 1500);
+
+      speak("System fully operational. Ready to assist, Sabareesh.");
+    }
+
+    async function processVoiceQuery(query) {
+      setSystemState('thinking');
+      dynamicType(`Processing directive...`);
+      try {
+        const aiResponse = await queryGemini(query);
+        speak(aiResponse);
+      } catch (err) {
+        speak("My neural core experienced some noise. Could you please repeat that, Sabareesh?");
+      }
+    }
+
+    // --- STREAMING_CHUNK: Crafting the synthesized audio text voice feedback loops ---
+    function speak(text) {
+      softwareMuteActive = true; // Soft gate on
+      setSystemState('speaking');
+      
+      // Clear out any stray speech cues or debouncers
+      clearTimeout(speechDebounceTimeout);
+      accumulatedTranscript = "";
+
+      if (synth.speaking) {
+        synth.cancel();
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05; 
+      utterance.pitch = 0.9;
+
+      dynamicType(text);
+
+      utterance.onend = () => {
+        triggerSpeechCooldown();
+      };
+
+      utterance.onerror = () => {
+        triggerSpeechCooldown();
+      };
+
+      synth.speak(utterance);
+    }
+
+    function triggerSpeechCooldown() {
+      setSystemState('listening');
+      dynamicType("Ready... Speak now.");
+      
+      setTimeout(() => {
+        softwareMuteActive = false; // Soft gate off
+      }, 500);
+    }
+
+    function setSystemState(stateClass) {
+      currentSystemState = stateClass;
+      document.body.className = 'widget-mode ' + stateClass;
+    }
+
+    // Complete resource shutdown matrix when exiting or unloading tab
+    const terminateAudioSystems = () => {
+      bootCompleted = false;
+      if (recognition) {
+        try {
+          recognition.abort();
+        } catch (e) {}
+      }
+      if (synth && synth.speaking) {
+        synth.cancel();
+      }
+      if (pipVideo.srcObject) {
+        const tracks = pipVideo.srcObject.getTracks();
+        tracks.forEach(track => track.stop());
+      }
+    };
+
+    window.addEventListener('beforeunload', terminateAudioSystems);
+    window.addEventListener('unload', terminateAudioSystems);
+    window.addEventListener('pagehide', terminateAudioSystems);
+  </script>
+</body>
+</html>
