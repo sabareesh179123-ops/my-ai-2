@@ -57,6 +57,15 @@
     body.speaking::after {
       background: radial-gradient(ellipse at center, rgba(80,0,40,0.6) 0%, #000 70%);
     }
+    body.ringing::after {
+      background: radial-gradient(ellipse at center, rgba(0,110,90,0.72) 0%, #000 70%);
+      animation: alertPulseBg 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes alertPulseBg {
+      0% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
 
     /* Primary layout wrapper */
     .container {
@@ -69,9 +78,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 25px;
+      gap: 20px;
       width: 450px;
-      max-width: 90vw;
+      max-width: 92vw;
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
@@ -81,7 +90,7 @@
       right: 25px;
       transform: translate(0, 0);
       width: 340px;
-      gap: 15px;
+      gap: 14px;
       background: rgba(0, 10, 20, 0.9);
       border: 1px solid rgba(0, 247, 255, 0.2);
       border-radius: 16px;
@@ -90,10 +99,19 @@
       backdrop-filter: blur(12px);
     }
 
+    @media (max-width: 520px) {
+      body.widget-mode .container {
+        bottom: 16px;
+        right: 50%;
+        transform: translateX(50%);
+        width: 92vw;
+      }
+    }
+
     /* Circular Canvas Visualizer Wrapper */
     .canvas-container {
-      width: 260px;
-      height: 260px;
+      width: 240px;
+      height: 240px;
       position: relative;
       display: flex;
       align-items: center;
@@ -103,8 +121,8 @@
     }
 
     body.widget-mode .canvas-container {
-      width: 180px;
-      height: 180px;
+      width: 170px;
+      height: 170px;
     }
 
     #visualizerCanvas {
@@ -122,12 +140,11 @@
       padding: 6px 16px;
       border-radius: 20px;
       font-family: 'Orbitron', monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       letter-spacing: 0.1em;
       cursor: pointer;
       display: none;
       transition: all 0.3s ease;
-      margin-top: 5px;
     }
 
     body.widget-mode .pip-trigger-btn {
@@ -144,7 +161,7 @@
     /* Sub-Titles and identity labels */
     .title {
       font-family: 'Orbitron', monospace;
-      font-size: 2.8rem;
+      font-size: 2.3rem;
       font-weight: 900;
       letter-spacing: 0.15em;
       text-transform: uppercase;
@@ -156,7 +173,7 @@
     }
 
     body.widget-mode .title {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       letter-spacing: 0.1em;
     }
 
@@ -170,73 +187,168 @@
 
     .subtitle {
       font-family: 'Rajdhani', sans-serif;
-      font-size: 1rem;
-      letter-spacing: 0.4em;
+      font-size: 0.95rem;
+      letter-spacing: 0.32em;
       color: rgba(0,247,255,0.6);
       text-transform: uppercase;
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
     body.widget-mode .subtitle {
-      font-size: 0.75rem;
-      letter-spacing: 0.2em;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
     }
 
-    body.listening .subtitle { color: rgba(0,255,136,0.6); }
-    body.thinking .subtitle { color: rgba(255,204,0,0.6); }
-    body.speaking .subtitle { color: rgba(255,0,119,0.6); }
+    body.listening .subtitle { color: rgba(0,255,136,0.7); }
+    body.thinking .subtitle { color: rgba(255,204,0,0.7); }
+    body.speaking .subtitle { color: rgba(255,0,119,0.7); }
+    body.ringing .subtitle { color: #00ff88; }
 
     /* Floating terminal typing greeting console */
     .greeting {
       font-family: 'Orbitron', monospace;
-      font-size: 1rem;
-      color: rgba(0,247,255,0.8);
+      font-size: 0.9rem;
+      color: rgba(0,247,255,0.85);
       border-right: 2px solid #00f7ff;
       white-space: normal;
       overflow: hidden;
       width: fit-content;
-      max-width: 80vw;
-      min-height: 24px;
+      max-width: 85vw;
+      min-height: 22px;
       margin: 0 auto;
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
       animation: blink-cursor 0.75s step-end infinite;
     }
 
     body.widget-mode .greeting {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       max-width: 100%;
     }
 
-    body.listening .greeting { color: rgba(0,255,136,0.9); border-right-color: #00ff88; }
-    body.thinking .greeting { color: rgba(255,204,0,0.9); border-right-color: #ffcc00; }
-    body.speaking .greeting { color: rgba(255,0,119,0.9); border-right-color: #ff0077; }
+    body.listening .greeting { color: rgba(0,255,136,0.95); border-right-color: #00ff88; }
+    body.thinking .greeting { color: rgba(255,204,0,0.95); border-right-color: #ffcc00; }
+    body.speaking .greeting { color: rgba(255,0,119,0.95); border-right-color: #ff0077; }
+    body.ringing .greeting { color: #00ff88; border-right-color: #00ff88; }
 
     @keyframes blink-cursor {
       50% { border-color: transparent; }
     }
 
+    /* Incoming Mail Call Banner & Buttons */
+    .incoming-mail-box {
+      display: none;
+      width: 100%;
+      background: rgba(0, 20, 32, 0.92);
+      border: 1px solid rgba(0, 255, 136, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 0 28px rgba(0, 255, 136, 0.28);
+      text-align: left;
+    }
+    .incoming-mail-box.show {
+      display: block;
+    }
+    .incoming-mail-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: #00ff88;
+      margin-bottom: 6px;
+    }
+    .incoming-mail-from {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .incoming-mail-subject {
+      font-size: 0.88rem;
+      color: #a5f3fc;
+      margin-top: 2px;
+    }
+    .call-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+    .btn-answer {
+      flex: 1;
+      background: #00ff88;
+      color: #001a0e;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0,255,136,0.45);
+      animation: ringShake 1.2s ease-in-out infinite;
+    }
+    .btn-decline {
+      flex: 1;
+      background: rgba(255, 0, 85, 0.2);
+      color: #ff6699;
+      border: 1px solid rgba(255, 0, 85, 0.55);
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    @keyframes ringShake {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.04); }
+      30% { transform: scale(1); }
+    }
+
+    /* Quick Voice Command Hint inside Widget */
+    .quick-row {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    body.widget-mode .quick-row {
+      display: flex;
+    }
+    .chip-btn {
+      background: rgba(0, 247, 255, 0.08);
+      border: 1px solid rgba(0, 247, 255, 0.28);
+      color: #8befff;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.62rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip-btn:hover {
+      background: rgba(0, 247, 255, 0.2);
+    }
+
     /* Screen edge bracket borders */
     .corner {
       position: fixed;
-      width: 60px; height: 60px;
+      width: 50px; height: 50px;
       border-color: rgba(0,247,255,0.4);
       border-style: solid;
       z-index: 5;
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
-    .corner.tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
-    .corner.tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
-    .corner.bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
-    .corner.br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+    .corner.tl { top: 18px; left: 18px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 18px; right: 18px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 18px; left: 18px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 18px; right: 18px; border-width: 0 2px 2px 0; }
 
     body.widget-mode .corner {
       opacity: 0;
       pointer-events: none;
     }
 
-    body.listening .corner { border-color: rgba(0,255,136,0.4); }
-    body.thinking .corner { border-color: rgba(255,204,0,0.4); }
-    body.speaking .corner { border-color: rgba(255,0,119,0.4); }
+    body.listening .corner, body.ringing .corner { border-color: rgba(0,255,136,0.55); }
+    body.thinking .corner { border-color: rgba(255,204,0,0.5); }
+    body.speaking .corner { border-color: rgba(255,0,119,0.5); }
 
     /* Overlay Scanlines */
     .scanline {
@@ -246,6 +358,7 @@
       background: linear-gradient(90deg, transparent, rgba(0,247,255,0.3), transparent);
       animation: scan 6s linear infinite;
       z-index: 5;
+      pointer-events: none;
     }
 
     @keyframes scan {
@@ -271,7 +384,7 @@
       left: var(--x);
       transition: background 0.5s ease;
     }
-    body.listening .particle { background: #00ff88; }
+    body.listening .particle, body.ringing .particle { background: #00ff88; }
     body.thinking .particle { background: #ffcc00; }
     body.speaking .particle { background: #ff0077; }
 
@@ -282,30 +395,22 @@
       100% { bottom: 110vh; opacity: 0; }
     }
 
-    #pipVideo {
-      display: none;
-    }
+    #pipVideo { display: none; }
 
     /* Sleek configuration buttons */
     .control-panel {
       position: fixed;
-      top: 20px;
-      right: 20px;
+      top: 18px;
+      right: 18px;
       display: flex;
       gap: 10px;
       z-index: 1000;
       transition: opacity 0.5s;
     }
-    body.widget-mode .control-panel {
-      opacity: 0.7;
-    }
-    body.widget-mode .control-panel:hover {
-      opacity: 1;
-    }
 
     .icon-btn {
-      background: rgba(0, 10, 20, 0.8);
-      border: 1px solid rgba(0, 247, 255, 0.3);
+      background: rgba(0, 10, 20, 0.85);
+      border: 1px solid rgba(0, 247, 255, 0.35);
       color: #00f7ff;
       border-radius: 50%;
       width: 38px;
@@ -314,9 +419,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1rem;
       transition: all 0.3s;
-      box-shadow: 0 0 10px rgba(0, 247, 255, 0.1);
+      box-shadow: 0 0 10px rgba(0, 247, 255, 0.12);
     }
     .icon-btn:hover {
       background: #00f7ff;
@@ -325,11 +430,11 @@
       transform: scale(1.05);
     }
 
-    /* Modal dialog layout for API keys and helpful notifications */
+    /* Modal dialog layout */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.86);
       backdrop-filter: blur(8px);
       z-index: 10000;
       display: flex;
@@ -338,6 +443,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s ease;
+      padding: 16px;
     }
     .modal.show {
       opacity: 1;
@@ -345,12 +451,14 @@
     }
 
     .modal-content {
-      background: rgba(0, 15, 30, 0.95);
+      background: rgba(0, 15, 30, 0.96);
       border: 1px solid rgba(0, 247, 255, 0.4);
       border-radius: 16px;
-      width: 90%;
-      max-width: 480px;
-      padding: 30px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
       box-shadow: 0 0 40px rgba(0, 247, 255, 0.3);
       color: #fff;
     }
@@ -358,29 +466,38 @@
     .modal-title {
       font-family: 'Orbitron', monospace;
       color: #00f7ff;
-      font-size: 1.4rem;
-      margin-bottom: 15px;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
       border-bottom: 1px solid rgba(0, 247, 255, 0.2);
       padding-bottom: 10px;
     }
 
-    .modal-body p {
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 15px;
+    .modal-body p, .modal-body li {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
       color: #a5d7e8;
+    }
+
+    .modal-body label {
+      display: block;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      color: #00f7ff;
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
     }
 
     .modal-body input {
       width: 100%;
-      background: rgba(0, 30, 60, 0.5);
+      background: rgba(0, 30, 60, 0.55);
       border: 1px solid rgba(0, 247, 255, 0.4);
       color: #fff;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       font-family: monospace;
-      font-size: 0.9rem;
-      margin-bottom: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
       outline: none;
     }
     .modal-body input:focus {
@@ -388,10 +505,26 @@
       box-shadow: 0 0 10px rgba(0, 247, 255, 0.3);
     }
 
+    .code-box {
+      background: #010a12;
+      border: 1px solid rgba(0, 247, 255, 0.28);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #b7f9ff;
+      white-space: pre;
+      overflow-x: auto;
+      max-height: 210px;
+      margin-bottom: 12px;
+    }
+
     .btn-row {
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
 
     .solid-btn {
@@ -399,7 +532,8 @@
       color: #000;
       font-family: 'Orbitron', monospace;
       font-weight: 700;
-      padding: 10px 20px;
+      font-size: 0.74rem;
+      padding: 9px 16px;
       border: none;
       border-radius: 8px;
       cursor: pointer;
@@ -407,14 +541,15 @@
     }
     .solid-btn:hover {
       box-shadow: 0 0 15px #00f7ff;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .text-btn {
       background: transparent;
       color: #00f7ff;
       font-family: 'Orbitron', monospace;
-      padding: 10px 20px;
+      font-size: 0.74rem;
+      padding: 9px 16px;
       border: 1px solid rgba(0,247,255,0.3);
       border-radius: 8px;
       cursor: pointer;
@@ -424,14 +559,13 @@
       background: rgba(0, 247, 255, 0.1);
     }
 
-    /* Tip box highlights */
     .tip-box {
-      background: rgba(0, 255, 136, 0.05);
+      background: rgba(0, 255, 136, 0.06);
       border-left: 3px solid #00ff88;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 4px;
-      margin-bottom: 15px;
-      font-size: 0.85rem !important;
+      margin-bottom: 14px;
+      font-size: 0.84rem !important;
       color: #00ff88 !important;
     }
   </style>
@@ -448,8 +582,10 @@
   <!-- Ambient Starfield Generator Panel -->
   <div class="particles" id="particles"></div>
 
-  <!-- Desktop Configuration Toolbelt -->
+  <!-- Configuration Toolbelt -->
   <div class="control-panel">
+    <!-- Mail Call Connector (Gmail -> ntfy -> Opens this site & rings!) -->
+    <button class="icon-btn" id="mailTrigger" title="Connect Real Gmail Call Alerts">&#9993;</button>
     <!-- Help Button explaining local Chrome Permission fix -->
     <button class="icon-btn" id="helpTrigger" title="Mic Permission Solutions">?</button>
     <!-- Live Gemini API settings key manager -->
@@ -469,14 +605,72 @@
     <!-- Identity and Title Modules -->
     <div>
       <div class="title">Sabareesh.S</div>
-      <div class="subtitle" id="systemSub">Personal Assistant · AI Core v2.0</div>
+      <div class="subtitle" id="systemSub">Personal Assistant · AI Core v2.1</div>
     </div>
 
     <!-- Interactive Console Subtitles Log -->
     <div class="greeting" id="terminalGreeting">CLICK CORE TO BOOT SYSTEM</div>
 
+    <!-- INCOMING PRIORITY MAIL CALL CARD -->
+    <div class="incoming-mail-box" id="incomingMailBox">
+      <div class="incoming-mail-label">INCOMING PRIORITY MAIL CALL</div>
+      <div class="incoming-mail-from" id="incomingFrom">Unknown Sender</div>
+      <div class="incoming-mail-subject" id="incomingSubject">Urgent notification</div>
+      <div class="call-actions">
+        <button class="btn-decline" id="declineMailBtn">DECLINE</button>
+        <button class="btn-answer" id="answerMailBtn">ANSWER CALL</button>
+      </div>
+    </div>
+
+    <!-- YES / NO CONFIRMATION PROMPT (also responds to voice "yes" / "no") -->
+    <div class="incoming-mail-box" id="readConfirmBox">
+      <div class="incoming-mail-label">AWAITING YOUR RESPONSE, SIR</div>
+      <div class="incoming-mail-subject" id="readConfirmPrompt">"You have a new message, sir. Can I read it for you?"</div>
+      <div class="call-actions">
+        <button class="btn-decline" id="confirmNoBtn">NO, LATER</button>
+        <button class="btn-answer" id="confirmYesBtn">YES, READ IT</button>
+      </div>
+    </div>
+
+    <!-- Quick Action Chips when Active -->
+    <div class="quick-row">
+      <button class="chip-btn" id="simulateMailBtn">TEST MAIL CALL</button>
+      <button class="chip-btn" id="stopSpeakBtn">STOP VOICE</button>
+    </div>
+
     <!-- Spatial Floating PiP controller -->
     <button class="pip-trigger-btn" id="pipBtn">FLOAT OVER SCREEN</button>
+  </div>
+
+  <!-- REAL GMAIL CALL CONNECTOR MODAL -->
+  <div class="modal" id="mailModal">
+    <div class="modal-content">
+      <div class="modal-title">GMAIL → ANDROID CALL BRIDGE</div>
+      <div class="modal-body">
+        <p>Connect your real Gmail to <strong>your own Jarvis website</strong> for <strong>$0 forever</strong>. When an urgent email lands, Google Apps Script sends a loud urgent alert via <strong>ntfy</strong> with a button that opens this exact site in <strong>Incoming Call Mode</strong> and speaks the email aloud.</p>
+
+        <label for="ntfyTopicInput">1. YOUR SECRET NTFY TOPIC</label>
+        <input type="text" id="ntfyTopicInput" value="sabareesh-jarvis-alerts" />
+
+        <label for="siteUrlInput">2. YOUR JARVIS WEBSITE URL</label>
+        <input type="text" id="siteUrlInput" value="https://sabareesh179123-ops.github.io/my-ai-2/" />
+
+        <label for="keywordsInput">3. URGENT KEYWORDS (COMMA SEPARATED)</label>
+        <input type="text" id="keywordsInput" value="urgent, interview, deadline, otp, security, offer, boss" />
+
+        <label>4. PASTE INTO SCRIPT.GOOGLE.COM</label>
+        <div class="code-box" id="appsScriptOut"></div>
+
+        <p class="tip-box">
+          <strong>Final step (takes 2 min):</strong> Install the free <strong>ntfy</strong> app on Android, subscribe to your topic above, and set its notification channel sound to a loud ringtone. In Google Apps Script, add a <strong>Time-driven trigger → Every 5 minutes</strong> for <code>checkImportantMail</code>.
+        </p>
+      </div>
+      <div class="btn-row">
+        <button class="text-btn" id="testCallFromModal">Test Incoming Call</button>
+        <button class="text-btn" id="copyAppsScriptBtn">Copy Script</button>
+        <button class="solid-btn" id="closeMailModal">Done</button>
+      </div>
+    </div>
   </div>
 
   <!-- SETTINGS MODAL DIALOG -->
@@ -502,9 +696,9 @@
       <div class="modal-body">
         <p><strong>Running locally via "file://" ?</strong><br>Chrome blocks permission memory for local files. It will ask for mic access every single time.</p>
         <div class="tip-box">
-          <strong>Quick Fix:</strong> Use VS Code's "Live Server" extension, run a quick python server (<code>python -m http.server</code>), or upload this HTML to a free hosting site (like GitHub Pages or Netlify). This ensures you only have to click "Allow" exactly once!
+          <strong>Quick Fix:</strong> Host this updated file on your existing GitHub Pages repo (<code>sabareesh179123-ops.github.io/my-ai-2/</code>) as <code>index.html</code>. HTTPS ensures Chrome remembers your mic permission after clicking "Allow" once!
         </div>
-        <p><strong>Microphone mute guard:</strong> Once booted, the assistant will stay on. When speaking, its ears are muted programmatically in the background so it never hears its own echoes.</p>
+        <p><strong>Microphone mute guard:</strong> Once booted, the assistant stays on. When speaking, its ears are muted programmatically in the background so it never hears its own echoes.</p>
       </div>
       <div class="btn-row">
         <button class="solid-btn" id="closeHelp">Understood</button>
@@ -513,7 +707,20 @@
   </div>
 
   <script>
-    // --- STREAMING_CHUNK: Initializing ambient starfields and sound FX generators ---
+    // Safe localStorage wrapper
+    function lsGet(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    // --- Ambient Starfield ---
     const particleContainer = document.getElementById('particles');
     for (let i = 0; i < 40; i++) {
       const p = document.createElement('div');
@@ -526,8 +733,10 @@
       particleContainer.appendChild(p);
     }
 
-    // Generates genuine high-tech sound waves entirely in client scripts
+    // --- Web Audio Cyber FX & Ringtone ---
     let audioCtx = null;
+    let ringTimer = null;
+
     function playCyberBeep(frequency, duration, type = "sine", volume = 0.1) {
       try {
         if (!audioCtx) {
@@ -538,21 +747,15 @@
         }
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
-        
         osc.connect(gainNode);
         gainNode.connect(audioCtx.destination);
-        
         osc.type = type;
         osc.frequency.value = frequency;
-        
         gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
         gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {
-        console.warn("Audio Context synth blocked or unsupported:", e);
-      }
+      } catch (e) {}
     }
 
     function playBootSoundSequence() {
@@ -565,27 +768,46 @@
       playCyberBeep(987.77, 0.1, "sine", 0.03);
     }
 
-    let apiKey = localStorage.getItem('gemini_api_key') || "";
+    function playIncomingChime() {
+      playCyberBeep(587.33, 0.18, "sine", 0.12);
+      setTimeout(() => playCyberBeep(880, 0.22, "sine", 0.12), 160);
+      setTimeout(() => playCyberBeep(1174.66, 0.35, "triangle", 0.09), 340);
+    }
+
+    function startIncomingRing() {
+      stopIncomingRing();
+      playIncomingChime();
+      ringTimer = setInterval(playIncomingChime, 2000);
+    }
+
+    function stopIncomingRing() {
+      if (ringTimer) {
+        clearInterval(ringTimer);
+        ringTimer = null;
+      }
+    }
+
+    // --- State & Modals ---
+    let apiKey = lsGet('gemini_api_key', '');
     document.getElementById('apiKeyInput').value = apiKey;
 
     const settingsModal = document.getElementById('settingsModal');
     const helpModal = document.getElementById('helpModal');
+    const mailModal = document.getElementById('mailModal');
 
     document.getElementById('settingsTrigger').addEventListener('click', () => {
       playBeepConfirm();
-      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || "";
+      document.getElementById('apiKeyInput').value = lsGet('gemini_api_key', '');
       settingsModal.classList.add('show');
     });
-
     document.getElementById('closeSettings').addEventListener('click', () => {
       playBeepConfirm();
       settingsModal.classList.remove('show');
     });
-
     document.getElementById('saveSettings').addEventListener('click', () => {
       playBootSoundSequence();
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
-      localStorage.setItem('gemini_api_key', enteredKey);
+      lsSet('gemini_api_key', enteredKey);
       apiKey = enteredKey;
       settingsModal.classList.remove('show');
       dynamicType("Cognitive matrices updated successfully.");
@@ -595,30 +817,131 @@
       playBeepConfirm();
       helpModal.classList.add('show');
     });
-
     document.getElementById('closeHelp').addEventListener('click', () => {
       playBeepConfirm();
       helpModal.classList.remove('show');
     });
 
+    document.getElementById('mailTrigger').addEventListener('click', () => {
+      playBeepConfirm();
+      buildAppsScriptCode();
+      mailModal.classList.add('show');
+    });
+    document.getElementById('closeMailModal').addEventListener('click', () => {
+      playBeepConfirm();
+      mailModal.classList.remove('show');
+    });
+
+    // --- Google Apps Script Live Generator ---
+    const ntfyTopicInput = document.getElementById('ntfyTopicInput');
+    const siteUrlInput = document.getElementById('siteUrlInput');
+    const keywordsInput = document.getElementById('keywordsInput');
+    ntfyTopicInput.value = lsGet('jarvis_ntfy_topic', 'sabareesh-jarvis-alerts');
+    siteUrlInput.value = lsGet('jarvis_site_url', 'https://sabareesh179123-ops.github.io/my-ai-2/');
+    keywordsInput.value = lsGet('jarvis_keywords', 'urgent, interview, deadline, otp, security, offer, boss');
+
+    function buildAppsScriptCode() {
+      const topic = ntfyTopicInput.value.trim().replace(/\s+/g, '-') || 'sabareesh-jarvis-alerts';
+      let baseUrl = siteUrlInput.value.trim() || 'https://sabareesh179123-ops.github.io/my-ai-2/';
+      if (!baseUrl.endsWith('/')) baseUrl += '/';
+      const kws = keywordsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+      const kwJson = JSON.stringify(kws);
+
+      lsSet('jarvis_ntfy_topic', topic);
+      lsSet('jarvis_site_url', baseUrl);
+      lsSet('jarvis_keywords', keywordsInput.value);
+
+      const script = `const NTFY_TOPIC = "${topic}";
+const JARVIS_URL = "${baseUrl}";
+const KEYWORDS = ${kwJson};
+
+function checkImportantMail() {
+  const threads = GmailApp.search('is:unread newer_than:1h', 0, 10);
+  const props = PropertiesService.getScriptProperties();
+
+  threads.forEach(thread => {
+    const msg = thread.getMessages().pop();
+    const id = msg.getId();
+    if (props.getProperty('seen_' + id)) return;
+
+    const from = msg.getFrom() || 'Unknown';
+    const subject = msg.getSubject() || 'Important Mail';
+    const body = (msg.getPlainBody() || '').slice(0, 220).replace(/\\s+/g, ' ');
+    const text = (from + ' ' + subject + ' ' + body).toLowerCase();
+
+    if (KEYWORDS.some(k => text.includes(k.toLowerCase()))) {
+      const callLink = JARVIS_URL
+        + '?call=1'
+        + '&from=' + encodeURIComponent(from)
+        + '&subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+
+      UrlFetchApp.fetch('https://ntfy.sh/' + NTFY_TOPIC, {
+        method: 'post',
+        headers: {
+          'Title': 'JARVIS CALL: ' + subject.slice(0, 50),
+          'Priority': 'urgent',
+          'Tags': 'telephone_receiver,rotating_light',
+          'Click': callLink,
+          'Actions': 'view, Answer Jarvis, ' + callLink
+        },
+        payload: 'From: ' + from + '\\n' + body
+      });
+      props.setProperty('seen_' + id, '1');
+    }
+  });
+}`;
+      document.getElementById('appsScriptOut').textContent = script;
+    }
+
+    [ntfyTopicInput, siteUrlInput, keywordsInput].forEach(el => {
+      el.addEventListener('input', buildAppsScriptCode);
+    });
+    buildAppsScriptCode();
+
+    document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
+      const code = document.getElementById('appsScriptOut').textContent;
+      const done = () => {
+        playBootSoundSequence();
+        dynamicType("Apps Script copied to clipboard.");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+      } else {
+        fallbackCopy(code, done);
+      }
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // --- Canvas Visualizer ---
     const canvas = document.getElementById('visualizerCanvas');
     const ctx = canvas.getContext('2d');
     const pipVideo = document.getElementById('pipVideo');
     const pipBtn = document.getElementById('pipBtn');
     let pipActive = false;
 
-    // --- INTELLIGENT COMPANION BRAIN ROUTER ---
     const sysPrompt = "You are Sabareesh's custom ultra-advanced cybernetic AI voice assistant. Answer Sabareesh's questions. Always keep your replies concise, friendly, conversational, direct, and under 2-3 sentences. Speak naturally as a voice interface. Do NOT use markdown formatting, markdown stars, list items, bullets, or headers, as they sound strange when spoken aloud.";
 
     async function queryGemini(userQuery) {
+      if (!apiKey) {
+        return querySimulationCore(userQuery);
+      }
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
       const payload = {
         contents: [{ parts: [{ text: userQuery }] }],
         systemInstruction: { parts: [{ text: sysPrompt }] }
       };
 
-      let delay = 1000;
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      let delay = 800;
+      for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           const response = await fetch(url, {
             method: 'POST',
@@ -633,25 +956,27 @@
         await new Promise(resolve => setTimeout(resolve, delay));
         delay *= 2;
       }
-
-      if (!apiKey) {
-        return querySimulationCore(userQuery);
-      }
-      return "Mainframe key failed to respond. I will run backup protocols: " + querySimulationCore(userQuery);
+      return "Mainframe key failed to respond. Backup says: " + querySimulationCore(userQuery);
     }
 
     function querySimulationCore(userQuery) {
       const input = userQuery.toLowerCase();
+      if (input.includes('brief') || input.includes('email') || input.includes('mail')) {
+        if (pendingMail) {
+          return `Sabareesh, you received an urgent email from ${pendingMail.from}. Subject: ${pendingMail.subject}. Message says: ${pendingMail.body}`;
+        }
+        return "You have no active email alerts queued right now, Sabareesh.";
+      }
       if (input.includes('hello') || input.includes('hey') || input.includes('hi')) {
-        return "Hello Sabareesh. This is your simulation core interface. I am monitoring your vocal input perfectly.";
+        return "Hello Sabareesh. Your personal Jarvis core is online and listening.";
       }
       if (input.includes('status') || input.includes('system')) {
-        return "All systems are green. Simulation pipelines are active. Input your Gemini API Key in settings to activate full intelligence.";
+        return "All systems are green. Add your Gemini API key in settings anytime for full AI intelligence.";
       }
       if (input.includes('who are you') || input.includes('your name')) {
-        return "I am your personal AI assistant. Right now I am running on local backup matrix.";
+        return "I am Sabareesh's personal AI assistant, built with voice briefing and Gmail call alerts.";
       }
-      return `I received your command, Sabareesh. To process complex statements, please save your API key in the gear settings.`;
+      return "I received your command, Sabareesh. Add your Gemini API key in the gear settings to unlock full answers.";
     }
 
     const terminalGreeting = document.getElementById('terminalGreeting');
@@ -663,7 +988,6 @@
       if (typeInterval) clearInterval(typeInterval);
       terminalGreeting.innerText = "";
       let index = 0;
-      
       typeInterval = setInterval(() => {
         if (index < text.length) {
           terminalGreeting.innerText += text[index];
@@ -672,42 +996,49 @@
           clearInterval(typeInterval);
           if (callback) callback();
         }
-      }, 15); // Faster typewriter speed for voice assistant responses
+      }, 14);
     }
 
     const canvasWrapper = document.getElementById('canvasWrapper');
     const systemSub = document.getElementById('systemSub');
 
-    // --- STREAMING_CHUNK: Designing speech and text interfaces with audio debouncer safety filters ---
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const synth = window.speechSynthesis;
     let recognition = null;
     let bootCompleted = false;
     let isRecognitionActive = false;
 
-    // States: "idle", "listening", "thinking", "speaking"
-    let currentSystemState = "idle"; 
+    // States: "idle", "listening", "thinking", "speaking", "ringing"
+    let currentSystemState = "idle";
     let rotationAngle = 0;
     let softwareMuteActive = false;
-
-    // Continuous voice accumulators (prevents cutoffs and records full sentences)
     let accumulatedTranscript = "";
     let speechDebounceTimeout = null;
+    let pendingMail = null;
+    let awaitingReadConfirmation = false;
+
+    function setSystemState(newState) {
+      currentSystemState = newState;
+      document.body.classList.remove('listening', 'thinking', 'speaking', 'ringing');
+      if (newState !== 'idle') {
+        document.body.classList.add(newState);
+      }
+    }
 
     function drawCanvasPipeline() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
-      
+
       ctx.fillStyle = "#010810";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
+
       ctx.strokeStyle = "rgba(0, 247, 255, 0.05)";
       ctx.lineWidth = 1;
-      for(let x=0; x<canvas.width; x+=30) {
+      for (let x = 0; x < canvas.width; x += 30) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
       }
-      for(let y=0; y<canvas.height; y+=30) {
+      for (let y = 0; y < canvas.height; y += 30) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
       }
 
@@ -731,17 +1062,23 @@
         secondaryColor = "#b30052";
         darkBase = "#220010";
         statusLabel = "SPEAKING";
+      } else if (currentSystemState === "ringing") {
+        themeColor = "#00ff88";
+        secondaryColor = "#00d4ff";
+        darkBase = "#002818";
+        statusLabel = "INCOMING CALL";
       }
 
       ctx.save();
-      const pulseFactor = 1 + 0.05 * Math.sin(Date.now() / 250);
+      const speedDiv = currentSystemState === "ringing" ? 110 : 250;
+      const pulseFactor = 1 + (currentSystemState === "ringing" ? 0.12 : 0.05) * Math.sin(Date.now() / speedDiv);
       const coreSize = 50 * pulseFactor;
-      
-      let radialGlow = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreSize);
+
+      const radialGlow = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreSize);
       radialGlow.addColorStop(0, themeColor);
       radialGlow.addColorStop(0.6, secondaryColor);
       radialGlow.addColorStop(1, darkBase);
-      
+
       ctx.beginPath();
       ctx.arc(cx, cy, coreSize, 0, Math.PI * 2);
       ctx.fillStyle = radialGlow;
@@ -750,13 +1087,12 @@
       ctx.fill();
       ctx.restore();
 
-      rotationAngle += 0.015;
-      
+      rotationAngle += currentSystemState === "ringing" ? 0.04 : 0.015;
+
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rotationAngle);
-      ctx.strokeStyle = "rgba(0, 247, 255, 0.2)";
-      if (currentSystemState !== "idle") ctx.strokeStyle = themeColor + "44";
+      ctx.strokeStyle = currentSystemState !== "idle" ? themeColor + "66" : "rgba(0, 247, 255, 0.2)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, 75, 0, Math.PI * 1.5);
@@ -766,7 +1102,7 @@
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-rotationAngle * 1.4);
-      ctx.strokeStyle = secondaryColor + "66";
+      ctx.strokeStyle = secondaryColor + "88";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(0, 0, 95, 0, Math.PI * 0.8);
@@ -788,6 +1124,8 @@
           offsetAmp = 5 * Math.sin(angle * 12 + Date.now() / 80);
         } else if (currentSystemState === "speaking") {
           offsetAmp = 12 * Math.abs(Math.sin(angle * 4 + Date.now() / 100));
+        } else if (currentSystemState === "ringing") {
+          offsetAmp = 14 * Math.sin(angle * 8 + Date.now() / 70);
         } else {
           offsetAmp = 1 * Math.sin(angle * 3 + Date.now() / 400);
         }
@@ -801,32 +1139,29 @@
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
       ctx.font = "9px 'Orbitron', monospace";
       ctx.textAlign = "center";
       ctx.fillText("SABAREESH AI · MAIN CORE", cx, 30);
 
       ctx.fillStyle = themeColor;
-      ctx.font = "12px 'Orbitron', monospace";
+      ctx.font = "11px 'Orbitron', monospace";
       ctx.fillText(`[ ${statusLabel} ]`, cx, 46);
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
       ctx.font = "11px 'Rajdhani', sans-serif";
-      wrapTextOnCanvas(ctx, currentSubtitleText, cx, 250, 260, 14);
+      wrapTextOnCanvas(ctx, currentSubtitleText, cx, 248, 250, 14);
 
       requestAnimationFrame(drawCanvasPipeline);
     }
 
     function wrapTextOnCanvas(context, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
+      const words = String(text || '').split(' ');
       let line = '';
-      let lines = [];
-
+      const lines = [];
       for (let n = 0; n < words.length; n++) {
-        let testLine = line + words[n] + ' ';
-        let metrics = context.measureText(testLine);
-        let testWidth = metrics.width;
-        if (testWidth > maxWidth && n > 0) {
+        const testLine = line + words[n] + ' ';
+        if (context.measureText(testLine).width > maxWidth && n > 0) {
           lines.push(line);
           line = words[n] + ' ';
         } else {
@@ -834,16 +1169,16 @@
         }
       }
       lines.push(line);
-
-      let startY = y - ((lines.length - 1) * lineHeight) / 2;
-      for (let i = 0; i < lines.length; i++) {
-        context.fillText(lines[i], x, startY + (i * lineHeight));
+      const visible = lines.slice(0, 3);
+      const startY = y - ((visible.length - 1) * lineHeight) / 2;
+      for (let i = 0; i < visible.length; i++) {
+        context.fillText(visible[i], x, startY + (i * lineHeight));
       }
     }
 
     drawCanvasPipeline();
 
-    // --- STREAMING_CHUNK: Constructing speech logic and the continuous speech silencer buffer ---
+    // --- Picture-in-Picture ---
     pipBtn.addEventListener('click', async () => {
       try {
         if (!pipActive) {
@@ -857,57 +1192,149 @@
           document.exitPictureInPicture();
         }
       } catch (err) {
-        console.error("PiP configuration failure: ", err);
+        dynamicType("PiP mode is not supported in this browser window.");
       }
     });
-
     pipVideo.addEventListener('leavepictureinpicture', () => {
       pipActive = false;
       pipBtn.innerText = "FLOAT OVER SCREEN";
     });
 
-    canvasWrapper.addEventListener('click', () => {
-      if (bootCompleted) return;
-      bootCompleted = true;
-      
-      playBootSoundSequence();
+    // --- Incoming Mail Call UI ---
+    const incomingMailBox = document.getElementById('incomingMailBox');
+    function triggerMailCall(mailObj) {
+      pendingMail = mailObj;
+      document.getElementById('incomingFrom').textContent = mailObj.from || 'Unknown Sender';
+      document.getElementById('incomingSubject').textContent = mailObj.subject || 'Urgent Email';
+      incomingMailBox.classList.add('show');
+      setSystemState('ringing');
+      systemSub.innerText = "Priority Mail Alert · Tap Answer";
+      dynamicType("Incoming priority email call, Sabareesh.");
+      startIncomingRing();
+    }
 
-      document.body.classList.add('widget-mode');
-      systemSub.innerText = "Personal Assistant · Active Companion";
-      
-      dynamicType("Establishing sub-vocal neural connections...", () => {
-        setTimeout(() => {
-          initializeSpeechEngine();
-        }, 500);
+    document.getElementById('declineMailBtn').addEventListener('click', () => {
+      stopIncomingRing();
+      incomingMailBox.classList.remove('show');
+      readConfirmBox.classList.remove('show');
+      awaitingReadConfirmation = false;
+      pendingMail = null;
+      playBeepConfirm();
+      setSystemState(bootCompleted ? 'listening' : 'idle');
+      systemSub.innerText = bootCompleted ? "Personal Assistant · Active Companion" : "Personal Assistant · AI Core v2.1";
+      dynamicType("Call declined. Standing by, Sabareesh.");
+    });
+
+    const readConfirmBox = document.getElementById('readConfirmBox');
+
+    function readPendingMailOutLoud() {
+      awaitingReadConfirmation = false;
+      readConfirmBox.classList.remove('show');
+      const mail = pendingMail;
+      if (!mail) {
+        speak("There is no active message to read right now, sir.");
+        return;
+      }
+      const senderClean = String(mail.from || 'Unknown sender').split('<')[0].trim();
+      systemSub.innerText = "Reading Priority Email";
+      speak(`Right away, sir. You have a message from ${senderClean}. Subject: ${mail.subject}. Message: ${mail.body}. Let me know if you need anything else, sir.`);
+    }
+
+    function dismissPendingMail() {
+      awaitingReadConfirmation = false;
+      readConfirmBox.classList.remove('show');
+      pendingMail = null;
+      setSystemState(bootCompleted ? 'listening' : 'idle');
+      systemSub.innerText = bootCompleted ? "Personal Assistant · Active Companion" : "Personal Assistant · AI Core v2.1";
+      speak("Understood, sir. I will leave it in your inbox.");
+    }
+
+    document.getElementById('confirmYesBtn').addEventListener('click', () => {
+      playBeepConfirm();
+      readPendingMailOutLoud();
+    });
+
+    document.getElementById('confirmNoBtn').addEventListener('click', () => {
+      playBeepConfirm();
+      dismissPendingMail();
+    });
+
+    document.getElementById('answerMailBtn').addEventListener('click', () => {
+      stopIncomingRing();
+      incomingMailBox.classList.remove('show');
+      if (!bootCompleted) {
+        bootCompleted = true;
+        document.body.classList.add('widget-mode');
+        initializeSpeechEngine(true);
+      }
+      systemSub.innerText = "Connected · Awaiting Sir's Command";
+      awaitingReadConfirmation = true;
+      readConfirmBox.classList.add('show');
+      speak("You have a new message, sir. Can I read it for you?");
+    });
+
+    document.getElementById('simulateMailBtn').addEventListener('click', () => {
+      triggerMailCall({
+        from: 'Priya HR <priya@company.in>',
+        subject: 'Urgent: Technical Interview moved to 4:00 PM today',
+        body: 'Hi Sabareesh, your final interview round has been moved to 4:00 PM today. Please confirm on the meeting link before 2:30 PM.'
       });
     });
 
-    function initializeSpeechEngine() {
+    document.getElementById('testCallFromModal').addEventListener('click', () => {
+      mailModal.classList.remove('show');
+      triggerMailCall({
+        from: 'Security Alert <alerts@mybank.in>',
+        subject: 'Urgent Security Notice: New login detected',
+        body: 'A new login was detected from an unrecognized Android device. Please verify immediately.'
+      });
+    });
+
+    document.getElementById('stopSpeakBtn').addEventListener('click', () => {
+      try { if (synth) synth.cancel(); } catch (e) {}
+      softwareMuteActive = false;
+      setSystemState(bootCompleted ? 'listening' : 'idle');
+      dynamicType("Voice output stopped.");
+    });
+
+    // --- Boot & Continuous Speech Engine ---
+    canvasWrapper.addEventListener('click', () => {
+      if (currentSystemState === 'ringing') {
+        document.getElementById('answerMailBtn').click();
+        return;
+      }
+      if (bootCompleted) return;
+      bootCompleted = true;
+      playBootSoundSequence();
+      document.body.classList.add('widget-mode');
+      systemSub.innerText = "Personal Assistant · Active Companion";
+      dynamicType("Establishing sub-vocal neural connections...", () => {
+        setTimeout(() => {
+          initializeSpeechEngine(false);
+        }, 400);
+      });
+    });
+
+    function initializeSpeechEngine(skipGreeting) {
       if (!SpeechRecognition) {
-        dynamicType("Error: Web Speech Recognition not supported in this browser.");
+        dynamicType("Speech Recognition not supported here. Mail call & voice output still work!");
+        if (!skipGreeting) speak("System ready, Sabareesh.");
         return;
       }
 
       recognition = new SpeechRecognition();
-      
-      // Continuous allows the session to remain permanently open across pauses
       recognition.continuous = true;
       recognition.lang = 'en-US';
-      recognition.interimResults = true; // True interim results are required to transcribe live
+      recognition.interimResults = true;
 
-      recognition.onstart = () => {
-        isRecognitionActive = true;
-      };
+      recognition.onstart = () => { isRecognitionActive = true; };
 
       recognition.onresult = async (event) => {
-        // If system is speaking or thinking, ignore all incoming microphone audio
-        if (softwareMuteActive || currentSystemState === 'speaking' || currentSystemState === 'thinking') {
+        if (softwareMuteActive || currentSystemState === 'speaking' || currentSystemState === 'thinking' || currentSystemState === 'ringing') {
           return;
         }
-
         let interimTranscript = "";
         let finalTranscript = "";
-
         for (let i = event.resultIndex; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
             finalTranscript += event.results[i][0].transcript + " ";
@@ -915,139 +1342,119 @@
             interimTranscript += event.results[i][0].transcript;
           }
         }
+        const liveText = (accumulatedTranscript + finalTranscript + interimTranscript).trim();
+        if (liveText) dynamicType(`Hearing: "${liveText}"`);
+        if (finalTranscript) accumulatedTranscript += finalTranscript;
 
-        // Live transcription printed in real time on dashboard
-        let liveTranscribingText = (accumulatedTranscript + finalTranscript + interimTranscript).trim();
-        if (liveTranscribingText) {
-          dynamicType(`Hearing: "${liveTranscribingText}"`);
-        }
-
-        if (finalTranscript) {
-          accumulatedTranscript += finalTranscript;
-        }
-
-        // CLEAR DEBOUNCE TIMER: User is actively talking, so reset the silence countdown
         clearTimeout(speechDebounceTimeout);
-
-        // SILENCE DETECTION GATE: Wait for exactly 1.8 seconds of complete silence before sending to Gemini
         speechDebounceTimeout = setTimeout(() => {
           const finishedQuery = accumulatedTranscript.trim();
           if (finishedQuery) {
-            accumulatedTranscript = ""; // Wipe accumulator for next turn
+            accumulatedTranscript = "";
             processVoiceQuery(finishedQuery);
           }
-        }, 1800); // 1.8 seconds of silent pause acts as user's 'Send' key
+        }, 1800);
       };
 
       recognition.onend = () => {
         isRecognitionActive = false;
-        // Reinstate recording loop immediately if we aren't busy thinking or speaking
-        if (bootCompleted && currentSystemState !== 'speaking' && currentSystemState !== 'thinking') {
-          try {
-            recognition.start();
-          } catch (e) {}
+        if (bootCompleted && currentSystemState === 'listening') {
+          try { recognition.start(); } catch (e) {}
         }
       };
 
-      recognition.onerror = (event) => {
-        if (event.error !== 'no-speech') {
-          console.error("Voice pipeline exception warning: ", event.error);
-        }
-      };
+      recognition.onerror = () => {};
 
-      try {
-        recognition.start();
-      } catch (e) {
-        console.warn("Speech recognition failed to boot instantly: ", e);
-      }
+      try { recognition.start(); } catch (e) {}
 
-      // Keepalive loop that forces the speech recognizer back on if the browser shuts it down
       setInterval(() => {
-        if (bootCompleted && !isRecognitionActive && currentSystemState !== 'speaking' && currentSystemState !== 'thinking') {
-          try {
-            recognition.start();
-          } catch (e) {}
+        if (bootCompleted && !isRecognitionActive && currentSystemState === 'listening') {
+          try { recognition.start(); } catch (e) {}
         }
       }, 1500);
 
-      speak("System fully operational. Ready to assist, Sabareesh.");
+      if (!skipGreeting) {
+        speak("System fully operational. Ready to assist, Sabareesh.");
+      }
     }
 
     async function processVoiceQuery(query) {
+      if (awaitingReadConfirmation && pendingMail) {
+        const lower = query.toLowerCase();
+        const yesWords = ['yes', 'yeah', 'yep', 'sure', 'read', 'go ahead', 'please', 'ok', 'okay', 'tell me'];
+        const noWords = ['no', 'nope', 'later', 'not now', 'cancel', 'dismiss', 'skip', 'leave it'];
+        if (yesWords.some(w => lower.includes(w))) {
+          readPendingMailOutLoud();
+          return;
+        }
+        if (noWords.some(w => lower.includes(w))) {
+          dismissPendingMail();
+          return;
+        }
+        speak("Sorry sir, should I read the message for you? Please say yes or no.");
+        return;
+      }
       setSystemState('thinking');
-      dynamicType(`Processing directive...`);
+      dynamicType("Processing directive...");
       try {
         const aiResponse = await queryGemini(query);
         speak(aiResponse);
       } catch (err) {
-        speak("My neural core experienced some noise. Could you please repeat that, Sabareesh?");
+        speak("Apologies Sabareesh, I encountered a signal hiccup. Please try again.");
       }
     }
 
-    // --- STREAMING_CHUNK: Crafting the synthesized audio text voice feedback loops ---
     function speak(text) {
-      softwareMuteActive = true; // Soft gate on
+      softwareMuteActive = true;
       setSystemState('speaking');
-      
-      // Clear out any stray speech cues or debouncers
-      clearTimeout(speechDebounceTimeout);
-      accumulatedTranscript = "";
-
-      if (synth.speaking) {
-        synth.cancel();
-      }
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.05; 
-      utterance.pitch = 0.9;
-
       dynamicType(text);
+      try {
+        if (recognition && isRecognitionActive) recognition.stop();
+      } catch (e) {}
 
-      utterance.onend = () => {
-        triggerSpeechCooldown();
-      };
-
-      utterance.onerror = () => {
-        triggerSpeechCooldown();
-      };
-
-      synth.speak(utterance);
-    }
-
-    function triggerSpeechCooldown() {
-      setSystemState('listening');
-      dynamicType("Ready... Speak now.");
-      
-      setTimeout(() => {
-        softwareMuteActive = false; // Soft gate off
-      }, 500);
-    }
-
-    function setSystemState(stateClass) {
-      currentSystemState = stateClass;
-      document.body.className = 'widget-mode ' + stateClass;
-    }
-
-    // Complete resource shutdown matrix when exiting or unloading tab
-    const terminateAudioSystems = () => {
-      bootCompleted = false;
-      if (recognition) {
-        try {
-          recognition.abort();
-        } catch (e) {}
+      if (!synth) {
+        softwareMuteActive = false;
+        setSystemState(bootCompleted ? 'listening' : 'idle');
+        return;
       }
-      if (synth && synth.speaking) {
+
+      try {
         synth.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.02;
+        utter.pitch = 0.92;
+        utter.lang = 'en-US';
+        utter.onend = () => {
+          softwareMuteActive = false;
+          if (bootCompleted) {
+            setSystemState('listening');
+            try { if (recognition) recognition.start(); } catch (e) {}
+          } else {
+            setSystemState('idle');
+          }
+        };
+        utter.onerror = () => {
+          softwareMuteActive = false;
+          setSystemState(bootCompleted ? 'listening' : 'idle');
+        };
+        synth.speak(utter);
+      } catch (e) {
+        softwareMuteActive = false;
+        setSystemState(bootCompleted ? 'listening' : 'idle');
       }
-      if (pipVideo.srcObject) {
-        const tracks = pipVideo.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-      }
-    };
+    }
 
-    window.addEventListener('beforeunload', terminateAudioSystems);
-    window.addEventListener('unload', terminateAudioSystems);
-    window.addEventListener('pagehide', terminateAudioSystems);
+    // --- AUTO-DETECT REAL INCOMING CALL FROM GMAIL / NTFY URL PARAMS ---
+    (function checkUrlCallParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('call') === '1') {
+        triggerMailCall({
+          from: params.get('from') || 'Priority Sender',
+          subject: params.get('subject') || 'Urgent Email Alert',
+          body: params.get('body') || 'Please open your inbox to review this urgent email.'
+        });
+      }
+    })();
   </script>
 </body>
 </html>
