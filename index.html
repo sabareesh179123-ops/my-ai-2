@@ -1472,7 +1472,65 @@ function checkImportantMail() {
       }
     })();
   </script>
-<!-- JARVIS "open anything" add-on: paste just above </body>, after your main script -->
+<!-- JARVIS "open anything" add-on: paste just above <!-- Open files from a folder you choose -->
+<script>
+(() => {
+  let folder = null;
+  // HTML and SVG are left out: opened from here they could read your saved API key
+  const VIEWABLE = /\.(pdf|txt|md|csv|py|png|jpe?g|gif|mp3|mp4|docx|pptx|xlsx)$/i;
+
+  const pick = document.createElement('button');
+  pick.className = 'chip-btn';
+  pick.textContent = 'CHOOSE FOLDER';
+  pick.onclick = async () => {
+    if (!window.showDirectoryPicker) return speak('Opening files needs Chrome or Edge on a computer.');
+    try {
+      folder = await window.showDirectoryPicker();
+      speak('Folder connected. Say open file, then its name.');
+    } catch (e) {}
+  };
+  document.querySelector('.quick-row').appendChild(pick);
+
+  const plain = t => t.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^\p{L}\p{N}]/gu, '');
+
+  async function search(dir, wanted, depth) {
+    let partial = null;
+    for await (const item of dir.values()) {
+      if (item.kind === 'file' && VIEWABLE.test(item.name)) {
+        if (plain(item.name) === wanted) return item;
+        if (!partial && plain(item.name).includes(wanted)) partial = item;
+      } else if (item.kind === 'directory' && depth < 3 && !item.name.startsWith('.')) {
+        const found = await search(item, wanted, depth + 1);
+        if (found) return found;
+      }
+    }
+    return partial;
+  }
+
+  async function openFile(name) {
+    if (!folder) return speak('Tap Choose Folder first.');
+    try {
+      const item = await search(folder, plain(name), 0);
+      if (!item) return speak('I could not find a file called ' + name);
+      const link = URL.createObjectURL(await item.getFile());
+      speak('Opening ' + item.name);
+      if (!window.open(link, '_blank')) speak('Please allow pop-ups for this site, then ask again.');
+    } catch (e) {
+      speak('I could not open that file.');
+    }
+  }
+
+  const before = processVoiceQuery;
+  processVoiceQuery = async function (query) {
+    const q = query.trim().replace(/[.?!]+$/, '');
+    const m = q.match(/\bopen (?:the |my )?file (.+)$/i) || q.match(/\bopen (?:the |my )?(.+) file$/i);
+    if (m && !awaitingReadConfirmation) return openFile(m[1]);
+    return before(query);
+  };
+})();
+</script>
+
+</body>, after your main script -->
 <script>
 (() => {
   // Add your own names here
@@ -1496,16 +1554,6 @@ function checkImportantMail() {
     calculator: 'ms-calculator:'
   };
 
-  function showOpenButton(label, url) {
-    document.getElementById('openNow')?.remove();
-    const b = document.createElement('button');
-    b.id = 'openNow';
-    b.className = 'solid-btn';
-    b.textContent = 'Open ' + label;
-    b.onclick = () => { window.open(url, '_blank', 'noopener'); b.remove(); };
-    document.getElementById('mainContainer').appendChild(b);
-  }
-
   function launch(label, url) {
     const isApp = !url.startsWith('http');
     if (isApp) {
@@ -1513,8 +1561,9 @@ function checkImportantMail() {
     } else {
       const tab = window.open(url, '_blank');
       if (!tab) {
-        showOpenButton(label, url);
-        speak('Your browser blocked it. Tap the button, or allow pop-ups for this site.');
+        // New tab blocked: open in this tab so the site still loads
+        speak('Opening ' + label);
+        setTimeout(() => window.location.assign(url), 1200);
         return;
       }
       tab.opener = null;
@@ -1592,13 +1641,16 @@ function doPost(e) {
     const ss = file('sheet', SpreadsheetApp, () => SpreadsheetApp.create('JARVIS Sheet'));
     const text = /^[=+\-@]/.test(d.text) ? "'" + d.text : d.text;
     ss.getSheets()[0].appendRow([new Date(), text]);
+    return ContentService.createTextOutput(ss.getUrl());
   } else if (d.target === 'slides') {
     const deck = file('slides', SlidesApp, () => SlidesApp.create('JARVIS Slides'));
     const slide = deck.appendSlide(SlidesApp.PredefinedLayout.BLANK);
     slide.insertTextBox(d.text, 40, 40, 640, 320);
+    return ContentService.createTextOutput(deck.getUrl());
   } else {
     const doc = file('doc', DocumentApp, () => DocumentApp.create('JARVIS Doc'));
     doc.getBody().appendParagraph(d.text);
+    return ContentService.createTextOutput(doc.getUrl());
   }
   return ContentService.createTextOutput('ok');
 }
@@ -1612,7 +1664,22 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
   let note = lsGet('jarvis_note', '');
   const keep = () => lsSet('jarvis_note', note);
 
+  function openPage(link) {
+    if (!window.open(link, '_blank')) window.location.assign(link);
+  }
+
+  // Sites that accept text in their link
+  const PREFILL = {
+    gmail: 'https://mail.google.com/mail/?view=cm&body=',
+    whatsapp: 'https://wa.me/?text=',
+    twitter: 'https://twitter.com/intent/tweet?text='
+  };
+
   async function saveTo(target) {
+    if (PREFILL[target]) {
+      speak('Opening ' + target + ' with your text');
+      return openPage(PREFILL[target] + encodeURIComponent(note));
+    }
     let url = lsGet('jarvis_docs_url', '');
     let secret = lsGet('jarvis_docs_secret', '');
     if (!url || !secret) {
@@ -1623,8 +1690,11 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
       lsSet('jarvis_docs_secret', secret);
     }
     try {
-      await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ secret, target, text: note }) });
-      speak('Sent to Google ' + target + '. Please check your Drive.');
+      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ secret, target, text: note }) });
+      const link = (await res.text()).trim();
+      if (!link.startsWith('https://docs.google.com/')) return speak('Google did not save it. Check the password and deploy a new version of the script.');
+      openPage(link);
+      speak('Written in Google ' + target);
     } catch (e) {
       speak('I could not send it. Your note is still here.');
     }
@@ -1702,8 +1772,8 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
       dynamicType(note.slice(-150));
     } else if ((m = q.match(/^(?:save|upload|write|add|put)(?: it| this)? (?:to|in|on|into) (?:google )?(docs?|sheets?|slides?)$/))) {
       note ? saveTo(m[1].replace(/s?$/, 's')) : speak('There is no note yet.');
-    } else if ((m = q.match(/^(?:(?:can|could) you |please )*(?:write|generate|draft)(?: me)? (.+?)(?: (?:in|on|into|to) (?:google |my )?(docs?|sheets?|slides?))?$/))) {
-      compose(m[1], m[2] && m[2].replace(/s?$/, 's'));
+    } else if ((m = q.match(/^(?:(?:can|could) you |please )*(?:write|generate|draft)(?: me)? (.+?)(?: (?:in|on|into|to) (?:google |my )?(docs?|sheets?|slides?|gmail|whatsapp|twitter))?$/))) {
+      compose(m[1], m[2] && (/^(doc|sheet|slide)/.test(m[2]) ? m[2].replace(/s?$/, 's') : m[2]));
     } else {
       return previous(query);
     }
