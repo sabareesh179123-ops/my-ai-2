@@ -589,7 +589,7 @@
     <!-- Help Button explaining local Chrome Permission fix -->
     <button class="icon-btn" id="helpTrigger" title="Mic Permission Solutions">?</button>
     <!-- Live Gemini API settings key manager -->
-    <button class="icon-btn" id="settingsTrigger" title="Gemini Core Configuration">&#9881;</button>
+    <button class="icon-btn" id="settingsTrigger" title="Groq Core Configuration">&#9881;</button>
   </div>
 
   <!-- Hidden video rendering target for active PiP viewport stream -->
@@ -676,10 +676,10 @@
   <!-- SETTINGS MODAL DIALOG -->
   <div class="modal" id="settingsModal">
     <div class="modal-content">
-      <div class="modal-title">GEMINI CORE KEY</div>
+      <div class="modal-title">GROQ CORE KEY</div>
       <div class="modal-body">
-        <p>Input your personal Gemini API key here. The key is saved locally in your browser memory and will never be shared anywhere.</p>
-        <input type="text" id="apiKeyInput" placeholder="Paste your AQ. key" autocomplete="off">
+        <p>Input your personal Groq API key here. The key is saved locally in your browser memory and will never be shared anywhere.</p>
+        <input type="text" id="apiKeyInput" placeholder="gsk_..." autocomplete="off">
         <p class="tip-box">If left blank, the assistant will boot using an offline "Simulation Core" fallback so you can still chat immediately!</p>
       </div>
       <div class="btn-row">
@@ -804,7 +804,7 @@
     }
 
     // --- State & Modals ---
-    let apiKey = lsGet('gemini_api_key', '');
+    let apiKey = lsGet('groq_api_key', '');
     document.getElementById('apiKeyInput').value = apiKey;
 
     const settingsModal = document.getElementById('settingsModal');
@@ -813,7 +813,7 @@
 
     document.getElementById('settingsTrigger').addEventListener('click', () => {
       playBeepConfirm();
-      document.getElementById('apiKeyInput').value = lsGet('gemini_api_key', '');
+      document.getElementById('apiKeyInput').value = lsGet('groq_api_key', '');
       settingsModal.classList.add('show');
     });
     document.getElementById('closeSettings').addEventListener('click', () => {
@@ -823,7 +823,7 @@
     document.getElementById('saveSettings').addEventListener('click', () => {
       playBootSoundSequence();
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
-      lsSet('gemini_api_key', enteredKey);
+      lsSet('groq_api_key', enteredKey);
       apiKey = enteredKey;
       settingsModal.classList.remove('show');
       dynamicType("Cognitive matrices updated successfully.");
@@ -946,36 +946,29 @@ function checkImportantMail() {
 
     const sysPrompt = "You are Sabareesh's custom ultra-advanced cybernetic AI voice assistant. Answer Sabareesh's questions. Always keep your replies concise, friendly, conversational, direct, and under 2-3 sentences. Speak naturally as a voice interface. Do NOT use markdown formatting, markdown stars, list items, bullets, or headers, as they sound strange when spoken aloud.";
 
-    async function queryGemini(userQuery) {
-      if (!apiKey) {
-        return querySimulationCore(userQuery);
-      }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ parts: [{ text: userQuery }] }],
-        systemInstruction: { parts: [{ text: named(sysPrompt) + ` The user's name is ${userName || 'unknown'}.` }] }
-      };
+    async function askGroq(system, user) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          reasoning_effort: 'low',
+          messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status + ': ' + (data.error?.message || 'unknown error'));
+      return (data.choices?.[0]?.message?.content || '').trim();
+    }
 
-      let delay = 800;
-      let lastError = '';
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) {
-            const result = await response.json();
-            return result.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from terminal mainframe.";
-          }
-          const problem = await response.json().catch(() => ({}));
-          lastError = response.status + ': ' + (problem.error?.message || 'unknown error');
-        } catch (error) { lastError = error.message; }
-        await new Promise(resolve => setTimeout(resolve, delay));
-        delay *= 2;
+    async function queryGemini(userQuery) {
+      if (!apiKey) return querySimulationCore(userQuery);
+      try {
+        const system = named(sysPrompt) + ` The user's name is ${userName || 'unknown'}.`;
+        return await askGroq(system, userQuery) || 'No answer received.';
+      } catch (e) {
+        return 'Groq error ' + e.message;
       }
-      return "Gemini error " + lastError;
     }
 
     function querySimulationCore(userQuery) {
@@ -990,12 +983,12 @@ function checkImportantMail() {
         return "Hello Sabareesh. Your personal Jarvis core is online and listening.";
       }
       if (input.includes('status') || input.includes('system')) {
-        return "All systems are green. Add your Gemini API key in settings anytime for full AI intelligence.";
+        return "All systems are green. Add your Groq API key in settings anytime for full AI intelligence.";
       }
       if (input.includes('who are you') || input.includes('your name')) {
         return "I am Sabareesh's personal AI assistant, built with voice briefing and Gmail call alerts.";
       }
-      return "I received your command, Sabareesh. Add your Gemini API key in the gear settings to unlock full answers.";
+      return "I received your command, Sabareesh. Add your Groq API key in the gear settings to unlock full answers.";
     }
 
     const terminalGreeting = document.getElementById('terminalGreeting');
@@ -1519,24 +1512,14 @@ function checkImportantMail() {
   }
 
   async function findSite(name) {
-    if (!apiKey) return speak('Add your Gemini API key in settings first.');
+    if (!apiKey) return speak('Add your Groq API key in settings first.');
     setSystemState('thinking');
     try {
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: 'Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.' }] },
-          contents: [{ parts: [{ text: name }] }]
-        })
-      });
-      if (!res.ok) throw new Error(res.status + ': ' + ((await res.json().catch(() => ({}))).error?.message || ''));
-      const data = await res.json();
-      const url = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      const url = await askGroq('Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.', name);
       if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
       else speak('I am not sure of the website for ' + name);
     } catch (e) {
-      speak('Gemini error ' + e.message);
+      speak('Groq error ' + e.message);
     }
   }
 
