@@ -1496,6 +1496,16 @@ function checkImportantMail() {
     calculator: 'ms-calculator:'
   };
 
+  function showOpenButton(label, url) {
+    document.getElementById('openNow')?.remove();
+    const b = document.createElement('button');
+    b.id = 'openNow';
+    b.className = 'solid-btn';
+    b.textContent = 'Open ' + label;
+    b.onclick = () => { window.open(url, '_blank', 'noopener'); b.remove(); };
+    document.getElementById('mainContainer').appendChild(b);
+  }
+
   function launch(label, url) {
     const isApp = !url.startsWith('http');
     if (isApp) {
@@ -1503,7 +1513,8 @@ function checkImportantMail() {
     } else {
       const tab = window.open(url, '_blank');
       if (!tab) {
-        speak('Your browser blocked the tab. Please allow pop-ups for this site, then ask again.');
+        showOpenButton(label, url);
+        speak('Your browser blocked it. Tap the button, or allow pop-ups for this site.');
         return;
       }
       tab.opener = null;
@@ -1517,7 +1528,7 @@ function checkImportantMail() {
     try {
       const url = await askGroq('Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.', name);
       if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
-      else speak('I am not sure of the website for ' + name);
+      else launch('search results for ' + name, 'https://www.google.com/search?q=' + encodeURIComponent(name));
     } catch (e) {
       speak('Groq error ' + e.message);
     }
@@ -1528,15 +1539,18 @@ function checkImportantMail() {
       .replace(/[.?!]+$/, '')
       .replace(/^(hey |ok |okay )?jarvis[, ]*/, '')
       .replace(/^(can you |could you |please )+/, '')
-      .replace(/ please$/, '');
+      .replace(/(,)? (please|for me|now)$/, '')
+      .replace(/^(i want|i need|i would like)( you)? to /, '')
+      .replace(/^(will you |would you |can you |please )+/, '')
+      .replace(/^(\S+) open( pannu| karo| cheyyi)?$/, 'open $1');
 
     let m;
     if ((m = q.match(/^play (.+)/))) {
       launch(m[1] + ' on YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1]));
     } else if ((m = q.match(/^search (?:for )?(.+)/))) {
       launch('search results', 'https://www.google.com/search?q=' + encodeURIComponent(m[1]));
-    } else if ((m = q.match(/^(?:open|launch|go to) (.+)/))) {
-      const name = m[1].replace(/^the /, '');
+    } else if ((m = q.match(/^(?:open up|open|launch|go to|visit) (.+)/))) {
+      const name = m[1].replace(/^(the|my) (?!github)/, '').replace(/ (website|site|app|page)$/, '');
       const spoken = name.replace(/ dot /g, '.');
       if (Object.hasOwn(SITES, name)) launch(name, SITES[name]);
       else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(spoken)) launch(spoken, 'https://' + spoken);
@@ -1616,6 +1630,51 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
     }
   }
 
+  // Shows written work with Copy and Download buttons
+  function showWriting(text) {
+    document.getElementById('writingBox')?.remove();
+    const box = document.createElement('div');
+    box.id = 'writingBox';
+    box.style.cssText = 'position:fixed;inset:8% 8%;z-index:9000;display:flex;flex-direction:column;gap:8px;padding:12px;background:#021018;border:1px solid #00f7ff;border-radius:12px';
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'flex:1;background:#000;color:#fff;font:14px monospace;padding:10px';
+    box.appendChild(area);
+    const button = (label, action) => {
+      const b = document.createElement('button');
+      b.className = 'solid-btn';
+      b.textContent = label;
+      b.onclick = action;
+      box.appendChild(b);
+    };
+    button('Copy', () => navigator.clipboard.writeText(area.value));
+    button('Download', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([area.value]));
+      a.download = 'jarvis-writing.txt';
+      a.click();
+    });
+    button('Close', () => box.remove());
+    document.body.appendChild(box);
+  }
+
+  async function compose(request, target) {
+    if (!apiKey) return speak('Add your Groq API key in settings first.');
+    setSystemState('thinking');
+    dynamicType('Writing...');
+    try {
+      const text = await askGroq('Write exactly what the user asks, complete and ready to use. For code, reply with only the code and no markdown fences. Otherwise reply in plain text without markdown.', request);
+      if (!text) return speak('I got an empty answer. Please ask again.');
+      note = text;
+      keep();
+      showWriting(text);
+      if (target) saveTo(target);
+      else speak('Done. You can copy it, download it, or say save to docs.');
+    } catch (e) {
+      speak('Groq error ' + e.message);
+    }
+  }
+
   const previous = processVoiceQuery;
   processVoiceQuery = async function (query) {
     if (awaitingReadConfirmation) return previous(query);
@@ -1643,6 +1702,8 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
       dynamicType(note.slice(-150));
     } else if ((m = q.match(/^(?:save|upload|write|add|put)(?: it| this)? (?:to|in|on|into) (?:google )?(docs?|sheets?|slides?)$/))) {
       note ? saveTo(m[1].replace(/s?$/, 's')) : speak('There is no note yet.');
+    } else if ((m = q.match(/^(?:(?:can|could) you |please )*(?:write|generate|draft)(?: me)? (.+?)(?: (?:in|on|into|to) (?:google |my )?(docs?|sheets?|slides?))?$/))) {
+      compose(m[1], m[2] && m[2].replace(/s?$/, 's'));
     } else {
       return previous(query);
     }
