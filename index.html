@@ -679,7 +679,7 @@
       <div class="modal-title">GEMINI CORE KEY</div>
       <div class="modal-body">
         <p>Input your personal Gemini API key here. The key is saved locally in your browser memory and will never be shared anywhere.</p>
-        <input type="text" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+        <input type="text" id="apiKeyInput" placeholder="Paste your AQ. key" autocomplete="off">
         <p class="tip-box">If left blank, the assistant will boot using an offline "Simulation Core" fallback so you can still chat immediately!</p>
       </div>
       <div class="btn-row">
@@ -957,6 +957,7 @@ function checkImportantMail() {
       };
 
       let delay = 800;
+      let lastError = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           const response = await fetch(url, {
@@ -968,11 +969,13 @@ function checkImportantMail() {
             const result = await response.json();
             return result.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from terminal mainframe.";
           }
-        } catch (error) {}
+          const problem = await response.json().catch(() => ({}));
+          lastError = response.status + ': ' + (problem.error?.message || 'unknown error');
+        } catch (error) { lastError = error.message; }
         await new Promise(resolve => setTimeout(resolve, delay));
         delay *= 2;
       }
-      return "Mainframe key failed to respond. Backup says: " + querySimulationCore(userQuery);
+      return "Gemini error " + lastError;
     }
 
     function querySimulationCore(userQuery) {
@@ -1527,13 +1530,13 @@ function checkImportantMail() {
           contents: [{ parts: [{ text: name }] }]
         })
       });
-      if (!res.ok) throw new Error(res.status);
+      if (!res.ok) throw new Error(res.status + ': ' + ((await res.json().catch(() => ({}))).error?.message || ''));
       const data = await res.json();
       const url = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
       if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
       else speak('I am not sure of the website for ' + name);
     } catch (e) {
-      speak('I could not reach Gemini.');
+      speak('Gemini error ' + e.message);
     }
   }
 
