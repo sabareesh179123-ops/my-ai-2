@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sabareesh.S — Floating Personal Assistant</title>
+  <title>JARVIS — Floating Personal Assistant</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
 
@@ -604,7 +604,7 @@
 
     <!-- Identity and Title Modules -->
     <div>
-      <div class="title">Sabareesh.S</div>
+      <div class="title" id="userTitle">JARVIS</div>
       <div class="subtitle" id="systemSub">Personal Assistant · AI Core v2.1</div>
     </div>
 
@@ -719,6 +719,22 @@
     function lsSet(key, val) {
       try { localStorage.setItem(key, val); } catch (e) {}
     }
+
+    // --- User name ---
+    let userName = lsGet('jarvis_user_name', '');
+    function named(text) {
+      return String(text).replace(/Sabareesh(\.S)?(?![\w-])('s)?/g, (m, s, owns) => (userName || 'friend') + (owns || ''));
+    }
+    function showName() {
+      document.getElementById('userTitle').textContent = userName || 'JARVIS';
+    }
+    function askName() {
+      if (userName) return;
+      userName = (prompt('Hello, I am JARVIS. What is your name?') || '').trim();
+      if (userName) lsSet('jarvis_user_name', userName);
+      showName();
+    }
+    showName();
 
     // --- Ambient Starfield ---
     const particleContainer = document.getElementById('particles');
@@ -934,10 +950,10 @@ function checkImportantMail() {
       if (!apiKey) {
         return querySimulationCore(userQuery);
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
       const payload = {
         contents: [{ parts: [{ text: userQuery }] }],
-        systemInstruction: { parts: [{ text: sysPrompt }] }
+        systemInstruction: { parts: [{ text: named(sysPrompt) + ` The user's name is ${userName || 'unknown'}.` }] }
       };
 
       let delay = 800;
@@ -984,6 +1000,7 @@ function checkImportantMail() {
     let currentSubtitleText = "CLICK CORE TO BOOT SYSTEM";
 
     function dynamicType(text, callback) {
+      text = named(text);
       currentSubtitleText = text;
       if (typeInterval) clearInterval(typeInterval);
       terminalGreeting.innerText = "";
@@ -1142,7 +1159,7 @@ function checkImportantMail() {
       ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
       ctx.font = "9px 'Orbitron', monospace";
       ctx.textAlign = "center";
-      ctx.fillText("SABAREESH AI · MAIN CORE", cx, 30);
+      ctx.fillText((userName || "JARVIS").toUpperCase() + " · MAIN CORE", cx, 30);
 
       ctx.fillStyle = themeColor;
       ctx.font = "11px 'Orbitron', monospace";
@@ -1263,6 +1280,7 @@ function checkImportantMail() {
       stopIncomingRing();
       incomingMailBox.classList.remove('show');
       if (!bootCompleted) {
+        askName();
         bootCompleted = true;
         document.body.classList.add('widget-mode');
         initializeSpeechEngine(true);
@@ -1304,6 +1322,7 @@ function checkImportantMail() {
         return;
       }
       if (bootCompleted) return;
+      askName();
       bootCompleted = true;
       playBootSoundSequence();
       document.body.classList.add('widget-mode');
@@ -1405,6 +1424,7 @@ function checkImportantMail() {
     }
 
     function speak(text) {
+      text = named(text);
       softwareMuteActive = true;
       setSystemState('speaking');
       dynamicType(text);
@@ -1456,5 +1476,193 @@ function checkImportantMail() {
       }
     })();
   </script>
+<!-- JARVIS "open anything" add-on: paste just above </body>, after your main script -->
+<script>
+(() => {
+  // Add your own names here
+  const SITES = {
+    youtube: 'https://youtube.com',
+    google: 'https://google.com',
+    gmail: 'https://mail.google.com',
+    github: 'https://github.com',
+    'my github': 'https://github.com/sabareesh179123-ops',
+    whatsapp: 'https://web.whatsapp.com',
+    instagram: 'https://instagram.com',
+    spotify: 'https://open.spotify.com',
+    netflix: 'https://netflix.com',
+    maps: 'https://maps.google.com',
+    drive: 'https://drive.google.com',
+    canva: 'https://canva.com',
+    chatgpt: 'https://chatgpt.com',
+    claude: 'https://claude.ai',
+    // Desktop apps work only if installed and they register a link like these
+    'vs code': 'vscode://',
+    calculator: 'ms-calculator:'
+  };
+
+  function launch(label, url) {
+    const isApp = !url.startsWith('http');
+    if (isApp) {
+      window.location.href = url;
+    } else {
+      const tab = window.open(url, '_blank');
+      if (!tab) {
+        speak('Your browser blocked the tab. Please allow pop-ups for this site, then ask again.');
+        return;
+      }
+      tab.opener = null;
+    }
+    speak('Opening ' + label);
+  }
+
+  async function findSite(name) {
+    if (!apiKey) return speak('Add your Gemini API key in settings first.');
+    setSystemState('thinking');
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: 'Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.' }] },
+          contents: [{ parts: [{ text: name }] }]
+        })
+      });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      const url = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
+      else speak('I am not sure of the website for ' + name);
+    } catch (e) {
+      speak('I could not reach Gemini.');
+    }
+  }
+
+  function tryCommand(query) {
+    const q = query.toLowerCase().trim()
+      .replace(/[.?!]+$/, '')
+      .replace(/^(hey |ok |okay )?jarvis[, ]*/, '')
+      .replace(/^(can you |could you |please )+/, '')
+      .replace(/ please$/, '');
+
+    let m;
+    if ((m = q.match(/^play (.+)/))) {
+      launch(m[1] + ' on YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1]));
+    } else if ((m = q.match(/^search (?:for )?(.+)/))) {
+      launch('search results', 'https://www.google.com/search?q=' + encodeURIComponent(m[1]));
+    } else if ((m = q.match(/^(?:open|launch|go to) (.+)/))) {
+      const name = m[1].replace(/^the /, '');
+      const spoken = name.replace(/ dot /g, '.');
+      if (Object.hasOwn(SITES, name)) launch(name, SITES[name]);
+      else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(spoken)) launch(spoken, 'https://' + spoken);
+      else findSite(name);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  // Check for open/play/search first; everything else goes to Gemini as before
+  const original = processVoiceQuery;
+  processVoiceQuery = async function (query) {
+    if (!awaitingReadConfirmation && tryCommand(query)) return;
+    return original(query);
+  };
+})();
+</script>
+
+<!-- JARVIS dictation add-on: paste above </body>, below the open add-on.
+
+GOOGLE DOCS, SHEETS AND SLIDES SETUP (once). At script.google.com make a NEW project and paste:
+
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.secret !== 'PUT-A-LONG-PASSWORD-HERE') return ContentService.createTextOutput('no');
+  const props = PropertiesService.getScriptProperties();
+
+  // Opens the same JARVIS file every time, creating it the first time
+  function file(key, app, create) {
+    const id = props.getProperty(key);
+    if (id) return app.openById(id);
+    const f = create();
+    props.setProperty(key, f.getId());
+    return f;
+  }
+
+  if (d.target === 'sheets') {
+    const ss = file('sheet', SpreadsheetApp, () => SpreadsheetApp.create('JARVIS Sheet'));
+    const text = /^[=+\-@]/.test(d.text) ? "'" + d.text : d.text;
+    ss.getSheets()[0].appendRow([new Date(), text]);
+  } else if (d.target === 'slides') {
+    const deck = file('slides', SlidesApp, () => SlidesApp.create('JARVIS Slides'));
+    const slide = deck.appendSlide(SlidesApp.PredefinedLayout.BLANK);
+    slide.insertTextBox(d.text, 40, 40, 640, 320);
+  } else {
+    const doc = file('doc', DocumentApp, () => DocumentApp.create('JARVIS Doc'));
+    doc.getBody().appendParagraph(d.text);
+  }
+  return ContentService.createTextOutput('ok');
+}
+
+Then Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone.
+Copy the URL ending in /exec. JARVIS asks for the URL and password the first time.
+-->
+<script>
+(() => {
+  let writing = false;
+  let note = lsGet('jarvis_note', '');
+  const keep = () => lsSet('jarvis_note', note);
+
+  async function saveTo(target) {
+    let url = lsGet('jarvis_docs_url', '');
+    let secret = lsGet('jarvis_docs_secret', '');
+    if (!url || !secret) {
+      url = (prompt('Paste your Apps Script /exec URL:') || '').trim();
+      secret = (prompt('Enter the password you put in the script:') || '').trim();
+      if (!url || !secret) return speak('Google saving is not set up yet.');
+      lsSet('jarvis_docs_url', url);
+      lsSet('jarvis_docs_secret', secret);
+    }
+    try {
+      await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ secret, target, text: note }) });
+      speak('Sent to Google ' + target + '. Please check your Drive.');
+    } catch (e) {
+      speak('I could not send it. Your note is still here.');
+    }
+  }
+
+  const previous = processVoiceQuery;
+  processVoiceQuery = async function (query) {
+    if (awaitingReadConfirmation) return previous(query);
+    const q = query.toLowerCase().trim().replace(/[.?!]+$/, '').replace(/^(hey )?jarvis[, ]*/, '');
+
+    let m;
+    const rename = query.trim().match(/^(?:jarvis[, ]*)?(?:call me|my name is) (.+?)[.?!]*$/i);
+    if (rename && !writing) {
+      userName = rename[1];
+      lsSet('jarvis_user_name', userName);
+      showName();
+      return speak('Nice to meet you, ' + userName);
+    }
+    if (/^(start writing|take a note|write this)$/.test(q)) {
+      writing = true;
+      note = '';
+      keep();
+      speak('Go ahead. Say stop writing when you finish.');
+    } else if (writing && q === 'stop writing') {
+      writing = false;
+      speak('Note saved. Say save to docs, sheets, or slides.');
+    } else if (writing) {
+      note += (note ? ' ' : '') + query.trim();
+      keep();
+      dynamicType(note.slice(-150));
+    } else if ((m = q.match(/^(?:save|upload|write|add|put)(?: it| this)? (?:to|in|on|into) (?:google )?(docs?|sheets?|slides?)$/))) {
+      note ? saveTo(m[1].replace(/s?$/, 's')) : speak('There is no note yet.');
+    } else {
+      return previous(query);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
