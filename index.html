@@ -21,7 +21,6 @@
       transition: background-color 0.5s ease;
     }
 
-    /* Animated grid background */
     body::before {
       content: '';
       position: fixed;
@@ -48,15 +47,9 @@
       transition: background 0.5s ease;
     }
 
-    body.listening::after {
-      background: radial-gradient(ellipse at center, rgba(0,80,50,0.6) 0%, #000 70%);
-    }
-    body.thinking::after {
-      background: radial-gradient(ellipse at center, rgba(80,60,0,0.6) 0%, #000 70%);
-    }
-    body.speaking::after {
-      background: radial-gradient(ellipse at center, rgba(80,0,40,0.6) 0%, #000 70%);
-    }
+    body.listening::after { background: radial-gradient(ellipse at center, rgba(0,80,50,0.6) 0%, #000 70%); }
+    body.thinking::after { background: radial-gradient(ellipse at center, rgba(80,60,0,0.6) 0%, #000 70%); }
+    body.speaking::after { background: radial-gradient(ellipse at center, rgba(80,0,40,0.6) 0%, #000 70%); }
     body.ringing::after {
       background: radial-gradient(ellipse at center, rgba(0,110,90,0.72) 0%, #000 70%);
       animation: alertPulseBg 1.2s ease-in-out infinite alternate;
@@ -67,7 +60,6 @@
       100% { opacity: 1; }
     }
 
-    /* Primary layout wrapper */
     .container {
       position: fixed;
       bottom: 50%;
@@ -84,7 +76,6 @@
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    /* Dynamic Widget Transformation (Docks to bottom-right) */
     body.widget-mode .container {
       bottom: 25px;
       right: 25px;
@@ -108,7 +99,6 @@
       }
     }
 
-    /* Circular Canvas Visualizer Wrapper */
     .canvas-container {
       width: 240px;
       height: 240px;
@@ -120,19 +110,10 @@
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    body.widget-mode .canvas-container {
-      width: 170px;
-      height: 170px;
-    }
+    body.widget-mode .canvas-container { width: 170px; height: 170px; }
 
-    #visualizerCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 50%;
-    }
+    #visualizerCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
 
-    /* PIP Mode Launch Button */
     .pip-trigger-btn {
       background: rgba(0, 247, 255, 0.1);
       border: 1px solid rgba(0, 247, 255, 0.4);
@@ -147,9 +128,7 @@
       transition: all 0.3s ease;
     }
 
-    body.widget-mode .pip-trigger-btn {
-      display: inline-block;
-    }
+    body.widget-mode .pip-trigger-btn { display: inline-block; }
 
     .pip-trigger-btn:hover {
       background: #00f7ff;
@@ -158,7 +137,6 @@
       transform: scale(1.05);
     }
 
-    /* Sub-Titles and identity labels */
     .title {
       font-family: 'Orbitron', monospace;
       font-size: 2.3rem;
@@ -172,10 +150,7 @@
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    body.widget-mode .title {
-      font-size: 1.4rem;
-      letter-spacing: 0.1em;
-    }
+    body.widget-mode .title { font-size: 1.4rem; letter-spacing: 0.1em; }
 
     @keyframes flicker {
       0%, 95%, 100% { opacity: 1; }
@@ -194,17 +169,12 @@
       transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    body.widget-mode .subtitle {
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-    }
-
+    body.widget-mode .subtitle { font-size: 0.72rem; letter-spacing: 0.18em; }
     body.listening .subtitle { color: rgba(0,255,136,0.7); }
     body.thinking .subtitle { color: rgba(255,204,0,0.7); }
     body.speaking .subtitle { color: rgba(255,0,119,0.7); }
     body.ringing .subtitle { color: #00ff88; }
 
-    /* Floating terminal typing greeting console */
     .greeting {
       font-family: 'Orbitron', monospace;
       font-size: 0.9rem;
@@ -220,21 +190,14 @@
       animation: blink-cursor 0.75s step-end infinite;
     }
 
-    body.widget-mode .greeting {
-      font-size: 0.76rem;
-      max-width: 100%;
-    }
-
+    body.widget-mode .greeting { font-size: 0.76rem; max-width: 100%; }
     body.listening .greeting { color: rgba(0,255,136,0.95); border-right-color: #00ff88; }
     body.thinking .greeting { color: rgba(255,204,0,0.95); border-right-color: #ffcc00; }
     body.speaking .greeting { color: rgba(255,0,119,0.95); border-right-color: #ff0077; }
     body.ringing .greeting { color: #00ff88; border-right-color: #00ff88; }
 
-    @keyframes blink-cursor {
-      50% { border-color: transparent; }
-    }
+    @keyframes blink-cursor { 50% { border-color: transparent; } }
 
-    /* Incoming Mail Call Banner & Buttons */
     .incoming-mail-box {
       display: none;
       width: 100%;
@@ -245,9 +208,7 @@
       box-shadow: 0 0 28px rgba(0, 255, 136, 0.28);
       text-align: left;
     }
-    .incoming-mail-box.show {
-      display: block;
-    }
+    .incoming-mail-box.show { display: block; }
     .incoming-mail-label {
       font-family: 'Orbitron', monospace;
       font-size: 0.68rem;
@@ -255,22 +216,9 @@
       color: #00ff88;
       margin-bottom: 6px;
     }
-    .incoming-mail-from {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .incoming-mail-subject {
-      font-size: 0.88rem;
-      color: #a5f3fc;
-      margin-top: 2px;
-    }
-    .call-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 14px;
-      justify-content: center;
-    }
+    .incoming-mail-from { font-size: 0.95rem; font-weight: 600; color: #fff; }
+    .incoming-mail-subject { font-size: 0.88rem; color: #a5f3fc; margin-top: 2px; }
+    .call-actions { display: flex; gap: 12px; margin-top: 14px; justify-content: center; }
     .btn-answer {
       flex: 1;
       background: #00ff88;
@@ -303,16 +251,8 @@
       30% { transform: scale(1); }
     }
 
-    /* Quick Voice Command Hint inside Widget */
-    .quick-row {
-      display: none;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    body.widget-mode .quick-row {
-      display: flex;
-    }
+    .quick-row { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    body.widget-mode .quick-row { display: flex; }
     .chip-btn {
       background: rgba(0, 247, 255, 0.08);
       border: 1px solid rgba(0, 247, 255, 0.28);
@@ -323,11 +263,8 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .chip-btn:hover {
-      background: rgba(0, 247, 255, 0.2);
-    }
+    .chip-btn:hover { background: rgba(0, 247, 255, 0.2); }
 
-    /* Screen edge bracket borders */
     .corner {
       position: fixed;
       width: 50px; height: 50px;
@@ -341,16 +278,11 @@
     .corner.bl { bottom: 18px; left: 18px; border-width: 0 0 2px 2px; }
     .corner.br { bottom: 18px; right: 18px; border-width: 0 2px 2px 0; }
 
-    body.widget-mode .corner {
-      opacity: 0;
-      pointer-events: none;
-    }
-
+    body.widget-mode .corner { opacity: 0; pointer-events: none; }
     body.listening .corner, body.ringing .corner { border-color: rgba(0,255,136,0.55); }
     body.thinking .corner { border-color: rgba(255,204,0,0.5); }
     body.speaking .corner { border-color: rgba(255,0,119,0.5); }
 
-    /* Overlay Scanlines */
     .scanline {
       position: fixed;
       left: 0; right: 0;
@@ -366,13 +298,7 @@
       100% { top: 100vh; }
     }
 
-    /* Background Ambient Starfields */
-    .particles {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-    }
+    .particles { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 
     .particle {
       position: absolute;
@@ -397,7 +323,6 @@
 
     #pipVideo { display: none; }
 
-    /* Sleek configuration buttons */
     .control-panel {
       position: fixed;
       top: 18px;
@@ -430,7 +355,6 @@
       transform: scale(1.05);
     }
 
-    /* Modal dialog layout */
     .modal {
       position: fixed;
       inset: 0;
@@ -445,10 +369,7 @@
       transition: opacity 0.3s ease;
       padding: 16px;
     }
-    .modal.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .modal.show { opacity: 1; pointer-events: auto; }
 
     .modal-content {
       background: rgba(0, 15, 30, 0.96);
@@ -500,10 +421,7 @@
       margin-bottom: 14px;
       outline: none;
     }
-    .modal-body input:focus {
-      border-color: #00f7ff;
-      box-shadow: 0 0 10px rgba(0, 247, 255, 0.3);
-    }
+    .modal-body input:focus { border-color: #00f7ff; box-shadow: 0 0 10px rgba(0, 247, 255, 0.3); }
 
     .code-box {
       background: #010a12;
@@ -519,13 +437,7 @@
       margin-bottom: 12px;
     }
 
-    .btn-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .btn-row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 
     .solid-btn {
       background: #00f7ff;
@@ -539,10 +451,7 @@
       cursor: pointer;
       transition: all 0.3s;
     }
-    .solid-btn:hover {
-      box-shadow: 0 0 15px #00f7ff;
-      transform: translateY(-1px);
-    }
+    .solid-btn:hover { box-shadow: 0 0 15px #00f7ff; transform: translateY(-1px); }
 
     .text-btn {
       background: transparent;
@@ -555,9 +464,7 @@
       cursor: pointer;
       transition: all 0.3s;
     }
-    .text-btn:hover {
-      background: rgba(0, 247, 255, 0.1);
-    }
+    .text-btn:hover { background: rgba(0, 247, 255, 0.1); }
 
     .tip-box {
       background: rgba(0, 255, 136, 0.06);
@@ -569,50 +476,38 @@
       color: #00ff88 !important;
     }
   </style>
-<link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
-  <!-- Screen Corner Bracket Decorations -->
   <div class="corner tl"></div>
   <div class="corner tr"></div>
   <div class="corner bl"></div>
   <div class="corner br"></div>
   <div class="scanline"></div>
 
-  <!-- Ambient Starfield Generator Panel -->
   <div class="particles" id="particles"></div>
 
-  <!-- Configuration Toolbelt -->
   <div class="control-panel">
-    <!-- Mail Call Connector (Gmail -> ntfy -> Opens this site & rings!) -->
     <button class="icon-btn" id="mailTrigger" title="Connect Real Gmail Call Alerts">&#9993;</button>
-    <!-- Help Button explaining local Chrome Permission fix -->
     <button class="icon-btn" id="helpTrigger" title="Mic Permission Solutions">?</button>
-    <!-- Live Gemini API settings key manager -->
     <button class="icon-btn" id="settingsTrigger" title="Groq Core Configuration">&#9881;</button>
   </div>
 
-  <!-- Hidden video rendering target for active PiP viewport stream -->
   <video id="pipVideo" autoplay muted playsinline></video>
 
-  <!-- Main Assistant Console Base -->
   <div class="container" id="mainContainer">
-    <!-- Centerpiece Interactive Canvas Visualizer -->
     <div class="canvas-container" id="canvasWrapper" title="Click to Initialize Communications Core">
       <canvas id="visualizerCanvas" width="300" height="300"></canvas>
     </div>
 
-    <!-- Identity and Title Modules -->
     <div>
       <div class="title" id="userTitle">JARVIS</div>
       <div class="subtitle" id="systemSub">Personal Assistant · AI Core v2.1</div>
     </div>
 
-    <!-- Interactive Console Subtitles Log -->
     <div class="greeting" id="terminalGreeting">CLICK CORE TO BOOT SYSTEM</div>
 
-    <!-- INCOMING PRIORITY MAIL CALL CARD -->
     <div class="incoming-mail-box" id="incomingMailBox">
       <div class="incoming-mail-label">INCOMING PRIORITY MAIL CALL</div>
       <div class="incoming-mail-from" id="incomingFrom">Unknown Sender</div>
@@ -623,7 +518,6 @@
       </div>
     </div>
 
-    <!-- YES / NO CONFIRMATION PROMPT (also responds to voice "yes" / "no") -->
     <div class="incoming-mail-box" id="readConfirmBox">
       <div class="incoming-mail-label">AWAITING YOUR RESPONSE, SIR</div>
       <div class="incoming-mail-subject" id="readConfirmPrompt">"You have a new message, sir. Can I read it for you?"</div>
@@ -633,17 +527,13 @@
       </div>
     </div>
 
-    <!-- Quick Action Chips when Active -->
     <div class="quick-row">
-      <button class="chip-btn" id="simulateMailBtn">TEST MAIL CALL</button>
       <button class="chip-btn" id="stopSpeakBtn">STOP VOICE</button>
     </div>
 
-    <!-- Spatial Floating PiP controller -->
     <button class="pip-trigger-btn" id="pipBtn">FLOAT OVER SCREEN</button>
   </div>
 
-  <!-- REAL GMAIL CALL CONNECTOR MODAL -->
   <div class="modal" id="mailModal">
     <div class="modal-content">
       <div class="modal-title">GMAIL → ANDROID CALL BRIDGE</div>
@@ -667,14 +557,12 @@
         </p>
       </div>
       <div class="btn-row">
-        <button class="text-btn" id="testCallFromModal">Test Incoming Call</button>
         <button class="text-btn" id="copyAppsScriptBtn">Copy Script</button>
         <button class="solid-btn" id="closeMailModal">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- SETTINGS MODAL DIALOG -->
   <div class="modal" id="settingsModal">
     <div class="modal-content">
       <div class="modal-title">GROQ CORE KEY</div>
@@ -690,7 +578,6 @@
     </div>
   </div>
 
-  <!-- MIC PERMISSION INFO MODAL -->
   <div class="modal" id="helpModal">
     <div class="modal-content">
       <div class="modal-title">MIC PERMISSION SOLUTIONS</div>
@@ -708,20 +595,16 @@
   </div>
 
   <script>
-    // Safe localStorage wrapper
     function lsGet(key, fallback) {
       try {
         const v = localStorage.getItem(key);
         return v !== null ? v : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
     function lsSet(key, val) {
       try { localStorage.setItem(key, val); } catch (e) {}
     }
 
-    // --- User name ---
     let userName = lsGet('jarvis_user_name', '');
     function named(text) {
       return String(text).replace(/Sabareesh(\.S)?(?![\w-])('s)?/g, (m, s, owns) => (userName || 'friend') + (owns || ''));
@@ -737,7 +620,6 @@
     }
     showName();
 
-    // --- Ambient Starfield ---
     const particleContainer = document.getElementById('particles');
     for (let i = 0; i < 40; i++) {
       const p = document.createElement('div');
@@ -750,18 +632,13 @@
       particleContainer.appendChild(p);
     }
 
-    // --- Web Audio Cyber FX & Ringtone ---
     let audioCtx = null;
     let ringTimer = null;
 
     function playCyberBeep(frequency, duration, type = "sine", volume = 0.1) {
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
         osc.connect(gainNode);
@@ -781,9 +658,7 @@
       setTimeout(() => playCyberBeep(1200, 0.4, "sine", 0.05), 160);
     }
 
-    function playBeepConfirm() {
-      playCyberBeep(987.77, 0.1, "sine", 0.03);
-    }
+    function playBeepConfirm() { playCyberBeep(987.77, 0.1, "sine", 0.03); }
 
     function playIncomingChime() {
       playCyberBeep(587.33, 0.18, "sine", 0.12);
@@ -798,13 +673,9 @@
     }
 
     function stopIncomingRing() {
-      if (ringTimer) {
-        clearInterval(ringTimer);
-        ringTimer = null;
-      }
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
     }
 
-    // --- State & Modals ---
     let apiKey = lsGet('groq_api_key', '');
     document.getElementById('apiKeyInput').value = apiKey;
 
@@ -849,7 +720,6 @@
       mailModal.classList.remove('show');
     });
 
-    // --- Google Apps Script Live Generator ---
     const ntfyTopicInput = document.getElementById('ntfyTopicInput');
     const siteUrlInput = document.getElementById('siteUrlInput');
     const keywordsInput = document.getElementById('keywordsInput');
@@ -938,7 +808,6 @@ function checkImportantMail() {
       document.body.removeChild(ta);
     }
 
-    // --- Canvas Visualizer ---
     const canvas = document.getElementById('visualizerCanvas');
     const ctx = canvas.getContext('2d');
     const pipVideo = document.getElementById('pipVideo');
@@ -1022,7 +891,6 @@ function checkImportantMail() {
     let bootCompleted = false;
     let isRecognitionActive = false;
 
-    // States: "idle", "listening", "thinking", "speaking", "ringing"
     let currentSystemState = "idle";
     let rotationAngle = 0;
     let softwareMuteActive = false;
@@ -1034,9 +902,7 @@ function checkImportantMail() {
     function setSystemState(newState) {
       currentSystemState = newState;
       document.body.classList.remove('listening', 'thinking', 'speaking', 'ringing');
-      if (newState !== 'idle') {
-        document.body.classList.add(newState);
-      }
+      if (newState !== 'idle') document.body.classList.add(newState);
     }
 
     function drawCanvasPipeline() {
@@ -1049,39 +915,14 @@ function checkImportantMail() {
 
       ctx.strokeStyle = "rgba(0, 247, 255, 0.05)";
       ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 30) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 30) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
+      for (let x = 0; x < canvas.width; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
 
-      let themeColor = "#00f7ff";
-      let secondaryColor = "#0040ff";
-      let darkBase = "#000030";
-      let statusLabel = "STANDBY";
-
-      if (currentSystemState === "listening") {
-        themeColor = "#00ff88";
-        secondaryColor = "#00aa50";
-        darkBase = "#002205";
-        statusLabel = "LISTENING";
-      } else if (currentSystemState === "thinking") {
-        themeColor = "#ffcc00";
-        secondaryColor = "#b38f00";
-        darkBase = "#221a00";
-        statusLabel = "PROCESSING";
-      } else if (currentSystemState === "speaking") {
-        themeColor = "#ff0077";
-        secondaryColor = "#b30052";
-        darkBase = "#220010";
-        statusLabel = "SPEAKING";
-      } else if (currentSystemState === "ringing") {
-        themeColor = "#00ff88";
-        secondaryColor = "#00d4ff";
-        darkBase = "#002818";
-        statusLabel = "INCOMING CALL";
-      }
+      let themeColor = "#00f7ff", secondaryColor = "#0040ff", darkBase = "#000030", statusLabel = "STANDBY";
+      if (currentSystemState === "listening") { themeColor = "#00ff88"; secondaryColor = "#00aa50"; darkBase = "#002205"; statusLabel = "LISTENING"; }
+      else if (currentSystemState === "thinking") { themeColor = "#ffcc00"; secondaryColor = "#b38f00"; darkBase = "#221a00"; statusLabel = "PROCESSING"; }
+      else if (currentSystemState === "speaking") { themeColor = "#ff0077"; secondaryColor = "#b30052"; darkBase = "#220010"; statusLabel = "SPEAKING"; }
+      else if (currentSystemState === "ringing") { themeColor = "#00ff88"; secondaryColor = "#00d4ff"; darkBase = "#002818"; statusLabel = "INCOMING CALL"; }
 
       ctx.save();
       const speedDiv = currentSystemState === "ringing" ? 110 : 250;
@@ -1131,18 +972,11 @@ function checkImportantMail() {
       const wavePoints = 72;
       for (let i = 0; i < wavePoints; i++) {
         const angle = (i / wavePoints) * Math.PI * 2;
-        let offsetAmp = 2;
-        if (currentSystemState === "listening") {
-          offsetAmp = 8 * Math.sin(angle * 6 + Date.now() / 150);
-        } else if (currentSystemState === "thinking") {
-          offsetAmp = 5 * Math.sin(angle * 12 + Date.now() / 80);
-        } else if (currentSystemState === "speaking") {
-          offsetAmp = 12 * Math.abs(Math.sin(angle * 4 + Date.now() / 100));
-        } else if (currentSystemState === "ringing") {
-          offsetAmp = 14 * Math.sin(angle * 8 + Date.now() / 70);
-        } else {
-          offsetAmp = 1 * Math.sin(angle * 3 + Date.now() / 400);
-        }
+        let offsetAmp = 1 * Math.sin(angle * 3 + Date.now() / 400);
+        if (currentSystemState === "listening") offsetAmp = 8 * Math.sin(angle * 6 + Date.now() / 150);
+        else if (currentSystemState === "thinking") offsetAmp = 5 * Math.sin(angle * 12 + Date.now() / 80);
+        else if (currentSystemState === "speaking") offsetAmp = 12 * Math.abs(Math.sin(angle * 4 + Date.now() / 100));
+        else if (currentSystemState === "ringing") offsetAmp = 14 * Math.sin(angle * 8 + Date.now() / 70);
         const radius = 108 + offsetAmp;
         const x = radius * Math.cos(angle);
         const y = radius * Math.sin(angle);
@@ -1178,21 +1012,16 @@ function checkImportantMail() {
         if (context.measureText(testLine).width > maxWidth && n > 0) {
           lines.push(line);
           line = words[n] + ' ';
-        } else {
-          line = testLine;
-        }
+        } else { line = testLine; }
       }
       lines.push(line);
       const visible = lines.slice(0, 3);
       const startY = y - ((visible.length - 1) * lineHeight) / 2;
-      for (let i = 0; i < visible.length; i++) {
-        context.fillText(visible[i], x, startY + (i * lineHeight));
-      }
+      for (let i = 0; i < visible.length; i++) context.fillText(visible[i], x, startY + (i * lineHeight));
     }
 
     drawCanvasPipeline();
 
-    // --- Picture-in-Picture ---
     pipBtn.addEventListener('click', async () => {
       try {
         if (!pipActive) {
@@ -1214,7 +1043,6 @@ function checkImportantMail() {
       pipBtn.innerText = "FLOAT OVER SCREEN";
     });
 
-    // --- Incoming Mail Call UI ---
     const incomingMailBox = document.getElementById('incomingMailBox');
     function triggerMailCall(mailObj) {
       pendingMail = mailObj;
@@ -1245,10 +1073,7 @@ function checkImportantMail() {
       awaitingReadConfirmation = false;
       readConfirmBox.classList.remove('show');
       const mail = pendingMail;
-      if (!mail) {
-        speak("There is no active message to read right now, sir.");
-        return;
-      }
+      if (!mail) return speak("There is no active message to read right now, sir.");
       const senderClean = String(mail.from || 'Unknown sender').split('<')[0].trim();
       systemSub.innerText = "Reading Priority Email";
       speak(`Right away, sir. You have a message from ${senderClean}. Subject: ${mail.subject}. Message: ${mail.body}. Let me know if you need anything else, sir.`);
@@ -1263,15 +1088,8 @@ function checkImportantMail() {
       speak("Understood, sir. I will leave it in your inbox.");
     }
 
-    document.getElementById('confirmYesBtn').addEventListener('click', () => {
-      playBeepConfirm();
-      readPendingMailOutLoud();
-    });
-
-    document.getElementById('confirmNoBtn').addEventListener('click', () => {
-      playBeepConfirm();
-      dismissPendingMail();
-    });
+    document.getElementById('confirmYesBtn').addEventListener('click', () => { playBeepConfirm(); readPendingMailOutLoud(); });
+    document.getElementById('confirmNoBtn').addEventListener('click', () => { playBeepConfirm(); dismissPendingMail(); });
 
     document.getElementById('answerMailBtn').addEventListener('click', () => {
       stopIncomingRing();
@@ -1288,23 +1106,6 @@ function checkImportantMail() {
       speak("You have a new message, sir. Can I read it for you?");
     });
 
-    document.getElementById('simulateMailBtn').addEventListener('click', () => {
-      triggerMailCall({
-        from: 'Priya HR <priya@company.in>',
-        subject: 'Urgent: Technical Interview moved to 4:00 PM today',
-        body: 'Hi Sabareesh, your final interview round has been moved to 4:00 PM today. Please confirm on the meeting link before 2:30 PM.'
-      });
-    });
-
-    document.getElementById('testCallFromModal').addEventListener('click', () => {
-      mailModal.classList.remove('show');
-      triggerMailCall({
-        from: 'Security Alert <alerts@mybank.in>',
-        subject: 'Urgent Security Notice: New login detected',
-        body: 'A new login was detected from an unrecognized Android device. Please verify immediately.'
-      });
-    });
-
     document.getElementById('stopSpeakBtn').addEventListener('click', () => {
       try { if (synth) synth.cancel(); } catch (e) {}
       softwareMuteActive = false;
@@ -1312,7 +1113,13 @@ function checkImportantMail() {
       dynamicType("Voice output stopped.");
     });
 
-    // --- Boot & Continuous Speech Engine ---
+    // Keep mic alive across tab switches & visibility changes (best-effort in browser)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && bootCompleted && currentSystemState === 'listening' && !softwareMuteActive && recognition && !isRecognitionActive) {
+        try { recognition.start(); } catch (e) {}
+      }
+    });
+
     canvasWrapper.addEventListener('click', () => {
       if (currentSystemState === 'ringing') {
         document.getElementById('answerMailBtn').click();
@@ -1325,9 +1132,7 @@ function checkImportantMail() {
       document.body.classList.add('widget-mode');
       systemSub.innerText = "Personal Assistant · Active Companion";
       dynamicType("Establishing sub-vocal neural connections...", () => {
-        setTimeout(() => {
-          initializeSpeechEngine(false);
-        }, 400);
+        setTimeout(() => initializeSpeechEngine(false), 400);
       });
     });
 
@@ -1346,17 +1151,11 @@ function checkImportantMail() {
       recognition.onstart = () => { isRecognitionActive = true; };
 
       recognition.onresult = async (event) => {
-        if (softwareMuteActive || currentSystemState === 'speaking' || currentSystemState === 'thinking' || currentSystemState === 'ringing') {
-          return;
-        }
-        let interimTranscript = "";
-        let finalTranscript = "";
+        if (softwareMuteActive || currentSystemState === 'speaking' || currentSystemState === 'thinking' || currentSystemState === 'ringing') return;
+        let interimTranscript = "", finalTranscript = "";
         for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript + " ";
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
+          if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + " ";
+          else interimTranscript += event.results[i][0].transcript;
         }
         const liveText = (accumulatedTranscript + finalTranscript + interimTranscript).trim();
         if (liveText) dynamicType(`Hearing: "${liveText}"`);
@@ -1374,7 +1173,7 @@ function checkImportantMail() {
 
       recognition.onend = () => {
         isRecognitionActive = false;
-        if (bootCompleted && currentSystemState === 'listening') {
+        if (bootCompleted && currentSystemState === 'listening' && !softwareMuteActive) {
           try { recognition.start(); } catch (e) {}
         }
       };
@@ -1384,14 +1183,12 @@ function checkImportantMail() {
       try { recognition.start(); } catch (e) {}
 
       setInterval(() => {
-        if (bootCompleted && !isRecognitionActive && currentSystemState === 'listening') {
+        if (bootCompleted && !isRecognitionActive && currentSystemState === 'listening' && !softwareMuteActive) {
           try { recognition.start(); } catch (e) {}
         }
       }, 1500);
 
-      if (!skipGreeting) {
-        speak("System fully operational. Ready to assist, Sabareesh.");
-      }
+      if (!skipGreeting) speak("System fully operational. Ready to assist, Sabareesh.");
     }
 
     async function processVoiceQuery(query) {
@@ -1399,16 +1196,9 @@ function checkImportantMail() {
         const lower = query.toLowerCase();
         const yesWords = ['yes', 'yeah', 'yep', 'sure', 'read', 'go ahead', 'please', 'ok', 'okay', 'tell me'];
         const noWords = ['no', 'nope', 'later', 'not now', 'cancel', 'dismiss', 'skip', 'leave it'];
-        if (yesWords.some(w => lower.includes(w))) {
-          readPendingMailOutLoud();
-          return;
-        }
-        if (noWords.some(w => lower.includes(w))) {
-          dismissPendingMail();
-          return;
-        }
-        speak("Sorry sir, should I read the message for you? Please say yes or no.");
-        return;
+        if (yesWords.some(w => lower.includes(w))) return readPendingMailOutLoud();
+        if (noWords.some(w => lower.includes(w))) return dismissPendingMail();
+        return speak("Sorry sir, should I read the message for you? Please say yes or no.");
       }
       setSystemState('thinking');
       dynamicType("Processing directive...");
@@ -1425,9 +1215,7 @@ function checkImportantMail() {
       softwareMuteActive = true;
       setSystemState('speaking');
       dynamicType(text);
-      try {
-        if (recognition && isRecognitionActive) recognition.stop();
-      } catch (e) {}
+      try { if (recognition && isRecognitionActive) recognition.stop(); } catch (e) {}
 
       if (!synth) {
         softwareMuteActive = false;
@@ -1446,9 +1234,7 @@ function checkImportantMail() {
           if (bootCompleted) {
             setSystemState('listening');
             try { if (recognition) recognition.start(); } catch (e) {}
-          } else {
-            setSystemState('idle');
-          }
+          } else { setSystemState('idle'); }
         };
         utter.onerror = () => {
           softwareMuteActive = false;
@@ -1461,7 +1247,6 @@ function checkImportantMail() {
       }
     }
 
-    // --- AUTO-DETECT REAL INCOMING CALL FROM GMAIL / NTFY URL PARAMS ---
     (function checkUrlCallParams() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('call') === '1') {
@@ -1473,334 +1258,277 @@ function checkImportantMail() {
       }
     })();
   </script>
-<!-- JARVIS "open anything" add-on: paste just above <!-- Open files from a folder you choose -->
-<script>
-(() => {
-  let folder = null;
-  // HTML and SVG are left out: opened from here they could read your saved API key
-  const VIEWABLE = /\.(pdf|txt|md|csv|py|png|jpe?g|gif|mp3|mp4|docx|pptx|xlsx)$/i;
 
-  const pick = document.createElement('button');
-  pick.className = 'chip-btn';
-  pick.textContent = 'CHOOSE FOLDER';
-  pick.onclick = async () => {
-    if (!window.showDirectoryPicker) return speak('Opening files needs Chrome or Edge on a computer.');
-    try {
-      folder = await window.showDirectoryPicker();
-      speak('Folder connected. Say open file, then its name.');
-    } catch (e) {}
-  };
-  document.querySelector('.quick-row').appendChild(pick);
+  <!-- Open files from a folder you choose -->
+  <script>
+  (() => {
+    let folder = null;
+    const VIEWABLE = /\.(pdf|txt|md|csv|py|png|jpe?g|gif|mp3|mp4|docx|pptx|xlsx)$/i;
 
-  const plain = t => t.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^\p{L}\p{N}]/gu, '');
-
-  async function search(dir, wanted, depth) {
-    let partial = null;
-    for await (const item of dir.values()) {
-      if (item.kind === 'file' && VIEWABLE.test(item.name)) {
-        if (plain(item.name) === wanted) return item;
-        if (!partial && plain(item.name).includes(wanted)) partial = item;
-      } else if (item.kind === 'directory' && depth < 3 && !item.name.startsWith('.')) {
-        const found = await search(item, wanted, depth + 1);
-        if (found) return found;
-      }
-    }
-    return partial;
-  }
-
-  async function openFile(name) {
-    if (!folder) return speak('Tap Choose Folder first.');
-    try {
-      const item = await search(folder, plain(name), 0);
-      if (!item) return speak('I could not find a file called ' + name);
-      const link = URL.createObjectURL(await item.getFile());
-      speak('Opening ' + item.name);
-      if (!window.open(link, '_blank')) speak('Please allow pop-ups for this site, then ask again.');
-    } catch (e) {
-      speak('I could not open that file.');
-    }
-  }
-
-  const before = processVoiceQuery;
-  processVoiceQuery = async function (query) {
-    const q = query.trim().replace(/[.?!]+$/, '');
-    const m = q.match(/\bopen (?:the |my )?file (.+)$/i) || q.match(/\bopen (?:the |my )?(.+) file$/i);
-    if (m && !awaitingReadConfirmation) return openFile(m[1]);
-    return before(query);
-  };
-})();
-</script>
-
-
-<script>
-(() => {
-  // Add your own names here
-  const SITES = {
-    youtube: 'https://youtube.com',
-    google: 'https://google.com',
-    gmail: 'https://mail.google.com',
-    github: 'https://github.com',
-    'my github': 'https://github.com/sabareesh179123-ops',
-    whatsapp: 'https://web.whatsapp.com',
-    instagram: 'https://instagram.com',
-    spotify: 'https://open.spotify.com',
-    netflix: 'https://netflix.com',
-    maps: 'https://maps.google.com',
-    drive: 'https://drive.google.com',
-    canva: 'https://canva.com',
-    chatgpt: 'https://chatgpt.com',
-    claude: 'https://claude.ai',
-    // Desktop apps work only if installed and they register a link like these
-    'vs code': 'vscode://',
-    calculator: 'ms-calculator:'
-  };
-
-  function launch(label, url) {
-    const isApp = !url.startsWith('http');
-    if (isApp) {
-      window.location.href = url;
-    } else {
-      const tab = window.open(url, '_blank');
-      if (!tab) {
-        // New tab blocked: open in this tab so the site still loads
-        speak('Opening ' + label);
-        setTimeout(() => window.location.assign(url), 1200);
-        return;
-      }
-      tab.opener = null;
-    }
-    speak('Opening ' + label);
-  }
-
-  async function findSite(name) {
-    if (!apiKey) return speak('Add your Groq API key in settings first.');
-    setSystemState('thinking');
-    try {
-      const url = await askGroq('Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.', name);
-      if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
-      else launch('search results for ' + name, 'https://www.google.com/search?q=' + encodeURIComponent(name));
-    } catch (e) {
-      speak('Groq error ' + e.message);
-    }
-  }
-
-  function tryCommand(query) {
-    const q = query.toLowerCase().trim()
-      .replace(/[.?!]+$/, '')
-      .replace(/^(hey |ok |okay )?jarvis[, ]*/, '')
-      .replace(/^(can you |could you |please )+/, '')
-      .replace(/(,)? (please|for me|now)$/, '')
-      .replace(/^(i want|i need|i would like)( you)? to /, '')
-      .replace(/^(will you |would you |can you |please )+/, '')
-      .replace(/^(\S+) open( pannu| karo| cheyyi)?$/, 'open $1');
-
-    let m;
-    if (/\bfile\b/.test(q)) return false;
-    if ((m = q.match(/^play (.+)/))) {
-      launch(m[1] + ' on YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1]));
-    } else if ((m = q.match(/^search (?:for )?(.+)/))) {
-      launch('search results', 'https://www.google.com/search?q=' + encodeURIComponent(m[1]));
-    } else if ((m = q.match(/^(?:open up|open|launch|go to|visit) (.+)/))) {
-      const name = m[1].replace(/^(the|my) (?!github)/, '').replace(/ (website|site|app|page)$/, '');
-      const spoken = name.replace(/ dot /g, '.');
-      if (Object.hasOwn(SITES, name)) launch(name, SITES[name]);
-      else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(spoken)) launch(spoken, 'https://' + spoken);
-      else findSite(name);
-    } else {
-      return false;
-    }
-    return true;
-  }
-
-  // Check for open/play/search first; everything else goes to Gemini as before
-  const original = processVoiceQuery;
-  processVoiceQuery = async function (query) {
-    if (!awaitingReadConfirmation && tryCommand(query)) return;
-    return original(query);
-  };
-})();
-</script>
-
-<!-- JARVIS dictation add-on: paste above </body>, below the open add-on.
-
-GOOGLE DOCS, SHEETS AND SLIDES SETUP (once). At script.google.com make a NEW project and paste:
-
-function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  if (d.secret !== 'PUT-A-LONG-PASSWORD-HERE') return ContentService.createTextOutput('no');
-  const props = PropertiesService.getScriptProperties();
-
-  // Opens the same JARVIS file every time, creating it the first time
-  function file(key, app, create) {
-    const id = props.getProperty(key);
-    if (id) return app.openById(id);
-    const f = create();
-    props.setProperty(key, f.getId());
-    return f;
-  }
-
-  if (d.target === 'sheets') {
-    const ss = file('sheet', SpreadsheetApp, () => SpreadsheetApp.create('JARVIS Sheet'));
-    const text = /^[=+\-@]/.test(d.text) ? "'" + d.text : d.text;
-    ss.getSheets()[0].appendRow([new Date(), text]);
-    return ContentService.createTextOutput(ss.getUrl());
-  } else if (d.target === 'slides') {
-    const deck = file('slides', SlidesApp, () => SlidesApp.create('JARVIS Slides'));
-    const slide = deck.appendSlide(SlidesApp.PredefinedLayout.BLANK);
-    slide.insertTextBox(d.text, 40, 40, 640, 320);
-    return ContentService.createTextOutput(deck.getUrl());
-  } else {
-    const doc = file('doc', DocumentApp, () => DocumentApp.create('JARVIS Doc'));
-    doc.getBody().appendParagraph(d.text);
-    return ContentService.createTextOutput(doc.getUrl());
-  }
-  return ContentService.createTextOutput('ok');
-}
-
-Then Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone.
-Copy the URL ending in /exec. JARVIS asks for the URL and password the first time.
--->
-<script>
-(() => {
-  let writing = false;
-  let note = lsGet('jarvis_note', '');
-  const keep = () => lsSet('jarvis_note', note);
-
-  function openPage(link) {
-    if (!window.open(link, '_blank')) window.location.assign(link);
-  }
-
-  // Sites that accept text in their link
-  const PREFILL = {
-    gmail: 'https://mail.google.com/mail/?view=cm&body=',
-    whatsapp: 'https://wa.me/?text=',
-    twitter: 'https://twitter.com/intent/tweet?text='
-  };
-
-  async function saveTo(target) {
-    if (PREFILL[target]) {
-      speak('Opening ' + target + ' with your text');
-      return openPage(PREFILL[target] + encodeURIComponent(note));
-    }
-    let url = lsGet('jarvis_docs_url', '');
-    let secret = lsGet('jarvis_docs_secret', '');
-    if (!url || !secret) {
-      url = (prompt('Paste your Apps Script /exec URL:') || '').trim();
-      secret = (prompt('Enter the password you put in the script:') || '').trim();
-      if (!url || !secret) return speak('Google saving is not set up yet.');
-      lsSet('jarvis_docs_url', url);
-      lsSet('jarvis_docs_secret', secret);
-    }
-    try {
-      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ secret, target, text: note }) });
-      const link = (await res.text()).trim();
-      if (!link.startsWith('https://docs.google.com/')) return speak('Google did not save it. Check the password and deploy a new version of the script.');
-      openPage(link);
-      speak('Written in Google ' + target);
-    } catch (e) {
-      speak('I could not send it. Your note is still here.');
-    }
-  }
-
-  // Shows written work with Copy and Download buttons
-  function showWriting(text) {
-    document.getElementById('writingBox')?.remove();
-    const box = document.createElement('div');
-    box.id = 'writingBox';
-    box.style.cssText = 'position:fixed;inset:8% 8%;z-index:9000;display:flex;flex-direction:column;gap:8px;padding:12px;background:#021018;border:1px solid #00f7ff;border-radius:12px';
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.style.cssText = 'flex:1;background:#000;color:#fff;font:14px monospace;padding:10px';
-    box.appendChild(area);
-    const button = (label, action) => {
-      const b = document.createElement('button');
-      b.className = 'solid-btn';
-      b.textContent = label;
-      b.onclick = action;
-      box.appendChild(b);
+    const pick = document.createElement('button');
+    pick.className = 'chip-btn';
+    pick.textContent = 'CHOOSE FOLDER';
+    pick.onclick = async () => {
+      if (!window.showDirectoryPicker) return speak('Opening files needs Chrome or Edge on a computer.');
+      try {
+        folder = await window.showDirectoryPicker();
+        speak('Folder connected. Say open file, then its name.');
+      } catch (e) {}
     };
-    button('Copy', () => navigator.clipboard.writeText(area.value));
-    button('Download', () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([area.value]));
-      a.download = 'jarvis-writing.txt';
-      a.click();
-    });
-    button('Close', () => box.remove());
-    document.body.appendChild(box);
-  }
+    document.querySelector('.quick-row').appendChild(pick);
 
-  async function compose(request, target) {
-    if (!apiKey) return speak('Add your Groq API key in settings first.');
-    setSystemState('thinking');
-    dynamicType('Writing...');
-    try {
-      const text = await askGroq('Write exactly what the user asks, complete and ready to use. For code, reply with only the code and no markdown fences. Otherwise reply in plain text without markdown.', request);
-      if (!text) return speak('I got an empty answer. Please ask again.');
-      note = text;
-      keep();
-      showWriting(text);
-      if (target) saveTo(target);
-      else speak('Done. You can copy it, download it, or say save to docs.');
-    } catch (e) {
-      speak('Groq error ' + e.message);
+    const plain = t => t.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^\p{L}\p{N}]/gu, '');
+
+    async function search(dir, wanted, depth) {
+      let partial = null;
+      for await (const item of dir.values()) {
+        if (item.kind === 'file' && VIEWABLE.test(item.name)) {
+          if (plain(item.name) === wanted) return item;
+          if (!partial && plain(item.name).includes(wanted)) partial = item;
+        } else if (item.kind === 'directory' && depth < 3 && !item.name.startsWith('.')) {
+          const found = await search(item, wanted, depth + 1);
+          if (found) return found;
+        }
+      }
+      return partial;
     }
-  }
 
-  const previous = processVoiceQuery;
-  processVoiceQuery = async function (query) {
-    if (awaitingReadConfirmation) return previous(query);
-    const q = query.toLowerCase().trim().replace(/[.?!]+$/, '').replace(/^(hey )?jarvis[, ]*/, '');
-
-    let m;
-    const rename = query.trim().match(/^(?:jarvis[, ]*)?(?:call me|my name is) (.+?)[.?!]*$/i);
-    if (rename && !writing) {
-      userName = rename[1];
-      lsSet('jarvis_user_name', userName);
-      showName();
-      return speak('Nice to meet you, ' + userName);
+    async function openFile(name) {
+      if (!folder) return speak('Tap Choose Folder first.');
+      try {
+        const item = await search(folder, plain(name), 0);
+        if (!item) return speak('I could not find a file called ' + name);
+        const link = URL.createObjectURL(await item.getFile());
+        speak('Opening ' + item.name);
+        if (!window.open(link, '_blank')) speak('Please allow pop-ups for this site, then ask again.');
+      } catch (e) { speak('I could not open that file.'); }
     }
-    if (/^(start writing|take a note|write this)$/.test(q)) {
-      writing = true;
-      note = '';
-      keep();
-      speak('Go ahead. Say stop writing when you finish.');
-    } else if (writing && q === 'stop writing') {
-      writing = false;
-      speak('Note saved. Say save to docs, sheets, or slides.');
-    } else if (writing) {
-      note += (note ? ' ' : '') + query.trim();
-      keep();
-      dynamicType(note.slice(-150));
-    } else if ((m = q.match(/^(?:save|upload|write|add|put)(?: it| this)? (?:to|in|on|into) (?:google )?(docs?|sheets?|slides?)$/))) {
-      note ? saveTo(m[1].replace(/s?$/, 's')) : speak('There is no note yet.');
-    } else if ((m = q.match(/^(?:(?:can|could) you |please )*(?:write|generate|draft)(?: me)? (.+?)(?: (?:in|on|into|to) (?:google |my )?(docs?|sheets?|slides?|gmail|whatsapp|twitter))?$/))) {
-      compose(m[1], m[2] && (/^(doc|sheet|slide)/.test(m[2]) ? m[2].replace(/s?$/, 's') : m[2]));
-    } else {
-      return previous(query);
+
+    const before = processVoiceQuery;
+    processVoiceQuery = async function (query) {
+      const q = query.trim().replace(/[.?!]+$/, '');
+      const m = q.match(/\bopen (?:the |my )?file (.+)$/i) || q.match(/\bopen (?:the |my )?(.+) file$/i);
+      if (m && !awaitingReadConfirmation) return openFile(m[1]);
+      return before(query);
+    };
+  })();
+  </script>
+
+  <!-- Open sites & apps in a new tab -->
+  <script>
+  (() => {
+    const SITES = {
+      youtube: 'https://youtube.com',
+      google: 'https://google.com',
+      gmail: 'https://mail.google.com',
+      github: 'https://github.com',
+      'my github': 'https://github.com/sabareesh179123-ops',
+      whatsapp: 'https://web.whatsapp.com',
+      instagram: 'https://instagram.com',
+      spotify: 'https://open.spotify.com',
+      netflix: 'https://netflix.com',
+      maps: 'https://maps.google.com',
+      drive: 'https://drive.google.com',
+      canva: 'https://canva.com',
+      chatgpt: 'https://chatgpt.com',
+      claude: 'https://claude.ai',
+      'vs code': 'vscode://',
+      calculator: 'ms-calculator:'
+    };
+
+    function launch(label, url) {
+      const isApp = !url.startsWith('http');
+      if (isApp) {
+        window.location.href = url;
+      } else {
+        const tab = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!tab) {
+          speak('Opening ' + label);
+          setTimeout(() => window.location.assign(url), 1200);
+          return;
+        }
+        tab.opener = null;
+      }
+      speak('Opening ' + label);
     }
-  };
-})();
-</script>
 
-<button id="installBtn" class="solid-btn" hidden style="position:fixed;top:18px;left:18px;z-index:1000">INSTALL APP</button>
-<script>
-(() => {
-  const btn = document.getElementById('installBtn');
-  let p = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); p = e; btn.hidden = false; });
-  btn.onclick = async () => { if (!p) return; p.prompt(); await p.userChoice; p = null; btn.hidden = true; };
-  addEventListener('appinstalled', () => btn.hidden = true);
-})();
-</script>
-<!-- JARVIS brain: paste just above the LAST </body>, below your other add-ons -->
-<script>
-(() => {
-  const base = processVoiceQuery;
-  let dictating = false, alarm = null;
-  const timers = [];
+    async function findSite(name) {
+      if (!apiKey) return speak('Add your Groq API key in settings first.');
+      setSystemState('thinking');
+      try {
+        const url = await askGroq('Reply with only the official https URL of the website the user names. If you are not sure, reply UNKNOWN.', name);
+        if (/^https:\/\/[^\s]+$/.test(url)) launch(name, url);
+        else launch('search results for ' + name, 'https://www.google.com/search?q=' + encodeURIComponent(name));
+      } catch (e) { speak('Groq error ' + e.message); }
+    }
 
-  const PROMPT = `You route voice commands (English, Tamil or mixed, with speech errors).
+    function tryCommand(query) {
+      const q = query.toLowerCase().trim()
+        .replace(/[.?!]+$/, '')
+        .replace(/^(hey |ok |okay )?jarvis[, ]*/, '')
+        .replace(/^(can you |could you |please )+/, '')
+        .replace(/(,)? (please|for me|now)$/, '')
+        .replace(/^(i want|i need|i would like)( you)? to /, '')
+        .replace(/^(will you |would you |can you |please )+/, '')
+        .replace(/^(\S+) open( pannu| karo| cheyyi)?$/, 'open $1');
+
+      let m;
+      if (/\bfile\b/.test(q)) return false;
+      if ((m = q.match(/^play (.+)/))) launch(m[1] + ' on YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1]));
+      else if ((m = q.match(/^search (?:for )?(.+)/))) launch('search results', 'https://www.google.com/search?q=' + encodeURIComponent(m[1]));
+      else if ((m = q.match(/^(?:open up|open|launch|go to|visit) (.+)/))) {
+        const name = m[1].replace(/^(the|my) (?!github)/, '').replace(/ (website|site|app|page)$/, '');
+        const spoken = name.replace(/ dot /g, '.');
+        if (Object.hasOwn(SITES, name)) launch(name, SITES[name]);
+        else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(spoken)) launch(spoken, 'https://' + spoken);
+        else findSite(name);
+      } else return false;
+      return true;
+    }
+
+    const original = processVoiceQuery;
+    processVoiceQuery = async function (query) {
+      if (!awaitingReadConfirmation && tryCommand(query)) return;
+      return original(query);
+    };
+  })();
+  </script>
+
+  <!-- Dictation & Google Docs/Sheets/Slides -->
+  <script>
+  (() => {
+    let writing = false;
+    let note = lsGet('jarvis_note', '');
+    const keep = () => lsSet('jarvis_note', note);
+
+    function openPage(link) {
+      const tab = window.open(link, '_blank', 'noopener,noreferrer');
+      if (tab) tab.opener = null;
+      else window.location.assign(link);
+    }
+
+    const PREFILL = {
+      gmail: 'https://mail.google.com/mail/?view=cm&body=',
+      whatsapp: 'https://wa.me/?text=',
+      twitter: 'https://twitter.com/intent/tweet?text='
+    };
+
+    async function saveTo(target) {
+      if (PREFILL[target]) {
+        speak('Opening ' + target + ' with your text');
+        return openPage(PREFILL[target] + encodeURIComponent(note));
+      }
+      let url = lsGet('jarvis_docs_url', '');
+      let secret = lsGet('jarvis_docs_secret', '');
+      if (!url || !secret) {
+        url = (prompt('Paste your Apps Script /exec URL:') || '').trim();
+        secret = (prompt('Enter the password you put in the script:') || '').trim();
+        if (!url || !secret) return speak('Google saving is not set up yet.');
+        lsSet('jarvis_docs_url', url);
+        lsSet('jarvis_docs_secret', secret);
+      }
+      try {
+        const res = await fetch(url, { method: 'POST', body: JSON.stringify({ secret, target, text: note }) });
+        const link = (await res.text()).trim();
+        if (!link.startsWith('https://docs.google.com/')) return speak('Google did not save it. Check the password and deploy a new version of the script.');
+        openPage(link);
+        speak('Written in Google ' + target);
+      } catch (e) { speak('I could not send it. Your note is still here.'); }
+    }
+
+    function showWriting(text) {
+      document.getElementById('writingBox')?.remove();
+      const box = document.createElement('div');
+      box.id = 'writingBox';
+      box.style.cssText = 'position:fixed;inset:8% 8%;z-index:9000;display:flex;flex-direction:column;gap:8px;padding:12px;background:#021018;border:1px solid #00f7ff;border-radius:12px';
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.cssText = 'flex:1;background:#000;color:#fff;font:14px monospace;padding:10px';
+      box.appendChild(area);
+      const button = (label, action) => {
+        const b = document.createElement('button');
+        b.className = 'solid-btn';
+        b.textContent = label;
+        b.onclick = action;
+        box.appendChild(b);
+      };
+      button('Copy', () => navigator.clipboard.writeText(area.value));
+      button('Download', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([area.value]));
+        a.download = 'jarvis-writing.txt';
+        a.click();
+      });
+      button('Close', () => box.remove());
+      document.body.appendChild(box);
+    }
+
+    async function compose(request, target) {
+      if (!apiKey) return speak('Add your Groq API key in settings first.');
+      setSystemState('thinking');
+      dynamicType('Writing...');
+      try {
+        const text = await askGroq('Write exactly what the user asks, complete and ready to use. For code, reply with only the code and no markdown fences. Otherwise reply in plain text without markdown.', request);
+        if (!text) return speak('I got an empty answer. Please ask again.');
+        note = text;
+        keep();
+        showWriting(text);
+        if (target) saveTo(target);
+        else speak('Done. You can copy it, download it, or say save to docs.');
+      } catch (e) { speak('Groq error ' + e.message); }
+    }
+
+    const previous = processVoiceQuery;
+    processVoiceQuery = async function (query) {
+      if (awaitingReadConfirmation) return previous(query);
+      const q = query.toLowerCase().trim().replace(/[.?!]+$/, '').replace(/^(hey )?jarvis[, ]*/, '');
+
+      let m;
+      const rename = query.trim().match(/^(?:jarvis[, ]*)?(?:call me|my name is) (.+?)[.?!]*$/i);
+      if (rename && !writing) {
+        userName = rename[1];
+        lsSet('jarvis_user_name', userName);
+        showName();
+        return speak('Nice to meet you, ' + userName);
+      }
+      if (/^(start writing|take a note|write this)$/.test(q)) {
+        writing = true; note = ''; keep();
+        speak('Go ahead. Say stop writing when you finish.');
+      } else if (writing && q === 'stop writing') {
+        writing = false;
+        speak('Note saved. Say save to docs, sheets, or slides.');
+      } else if (writing) {
+        note += (note ? ' ' : '') + query.trim();
+        keep();
+        dynamicType(note.slice(-150));
+      } else if ((m = q.match(/^(?:save|upload|write|add|put)(?: it| this)? (?:to|in|on|into) (?:google )?(docs?|sheets?|slides?)$/))) {
+        note ? saveTo(m[1].replace(/s?$/, 's')) : speak('There is no note yet.');
+      } else if ((m = q.match(/^(?:(?:can|could) you |please )*(?:write|generate|draft)(?: me)? (.+?)(?: (?:in|on|into|to) (?:google |my )?(docs?|sheets?|slides?|gmail|whatsapp|twitter))?$/))) {
+        compose(m[1], m[2] && (/^(doc|sheet|slide)/.test(m[2]) ? m[2].replace(/s?$/, 's') : m[2]));
+      } else { return previous(query); }
+    };
+  })();
+  </script>
+
+  <button id="installBtn" class="solid-btn" hidden style="position:fixed;top:18px;left:18px;z-index:1000">INSTALL APP</button>
+  <script>
+  (() => {
+    const btn = document.getElementById('installBtn');
+    let p = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); p = e; btn.hidden = false; });
+    btn.onclick = async () => { if (!p) return; p.prompt(); await p.userChoice; p = null; btn.hidden = true; };
+    addEventListener('appinstalled', () => btn.hidden = true);
+  })();
+  </script>
+
+  <!-- JARVIS brain -->
+  <script>
+  (() => {
+    const base = processVoiceQuery;
+    let dictating = false, alarm = null;
+    const timers = [];
+
+    const PROMPT = `You route voice commands (English, Tamil or mixed, with speech errors).
 Reply with ONLY JSON: {"action":"...","value":"...","seconds":0,"say":"..."}
 Actions:
 timer: seconds = duration, value = short label
@@ -1814,59 +1542,56 @@ save: value = docs, sheets or slides
 dictate: user wants to dictate a note
 chat: anything else; say = a short answer without markdown`;
 
-  function stopAll() {
-    timers.splice(0).forEach(clearTimeout);
-    clearInterval(alarm);
-    alarm = null;
-  }
-
-  function startTimer(seconds, label) {
-    timers.push(setTimeout(() => {
+    function stopAll() {
+      timers.splice(0).forEach(clearTimeout);
       clearInterval(alarm);
-      let n = 0;
-      alarm = setInterval(() => {
-        playIncomingChime();
-        if (++n >= 15) { clearInterval(alarm); alarm = null; }
-      }, 1500);
-      speak('Sir, your ' + (label || 'timer') + ' is done. Say stop.');
-    }, seconds * 1000));
-    speak('Timer set for ' + seconds + ' seconds.');
-  }
-
-  processVoiceQuery = async function (query) {
-    if (awaitingReadConfirmation) return base(query);
-    const q = query.trim();
-    if (dictating) {
-      if (/stop writing/i.test(q)) { dictating = false; return base('stop writing'); }
-      return base(q);
+      alarm = null;
     }
-    if (alarm && /\bstop\b/i.test(q)) { stopAll(); return speak('Alarm stopped.'); }
-    if (!apiKey) return base(q);
 
-    setSystemState('thinking');
-    try {
-      const reply = await askGroq(PROMPT, q);
-      const c = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1));
-      const v = String(c.value || '');
-      switch (c.action) {
-        case 'timer':
-          return Number(c.seconds) > 0 ? startTimer(Number(c.seconds), v) : speak('For how long, sir?');
-        case 'cancel_timer': stopAll(); return speak('Timers cancelled.');
-        case 'open': return base('open ' + v);
-        case 'play': return base('play ' + v);
-        case 'search': return base('search ' + v);
-        case 'file': return base('open file ' + v);
-        case 'write': return base('write ' + v);
-        case 'save': return base('save to ' + v);
-        case 'dictate': dictating = true; return base('start writing');
-        default: return speak(c.say || 'Could you say that again, sir?');
+    function startTimer(seconds, label) {
+      timers.push(setTimeout(() => {
+        clearInterval(alarm);
+        let n = 0;
+        alarm = setInterval(() => {
+          playIncomingChime();
+          if (++n >= 15) { clearInterval(alarm); alarm = null; }
+        }, 1500);
+        speak('Sir, your ' + (label || 'timer') + ' is done. Say stop.');
+      }, seconds * 1000));
+      speak('Timer set for ' + seconds + ' seconds.');
+    }
+
+    processVoiceQuery = async function (query) {
+      if (awaitingReadConfirmation) return base(query);
+      const q = query.trim();
+      if (dictating) {
+        if (/stop writing/i.test(q)) { dictating = false; return base('stop writing'); }
+        return base(q);
       }
-    } catch (e) {
-      speak('I had trouble with that. ' + e.message);
-    }
-  };
-})();
-</script>
+      if (alarm && /\bstop\b/i.test(q)) { stopAll(); return speak('Alarm stopped.'); }
+      if (!apiKey) return base(q);
+
+      setSystemState('thinking');
+      try {
+        const reply = await askGroq(PROMPT, q);
+        const c = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1));
+        const v = String(c.value || '');
+        switch (c.action) {
+          case 'timer': return Number(c.seconds) > 0 ? startTimer(Number(c.seconds), v) : speak('For how long, sir?');
+          case 'cancel_timer': stopAll(); return speak('Timers cancelled.');
+          case 'open': return base('open ' + v);
+          case 'play': return base('play ' + v);
+          case 'search': return base('search ' + v);
+          case 'file': return base('open file ' + v);
+          case 'write': return base('write ' + v);
+          case 'save': return base('save to ' + v);
+          case 'dictate': dictating = true; return base('start writing');
+          default: return speak(c.say || 'Could you say that again, sir?');
+        }
+      } catch (e) { speak('I had trouble with that. ' + e.message); }
+    };
+  })();
+  </script>
 
 </body>
 </html>
