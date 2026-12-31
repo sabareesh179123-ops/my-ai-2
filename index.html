@@ -569,6 +569,7 @@
       color: #00ff88 !important;
     }
   </style>
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
 
@@ -1530,7 +1531,7 @@ function checkImportantMail() {
 })();
 </script>
 
-</body>, after your main script -->
+
 <script>
 (() => {
   // Add your own names here
@@ -1594,6 +1595,7 @@ function checkImportantMail() {
       .replace(/^(\S+) open( pannu| karo| cheyyi)?$/, 'open $1');
 
     let m;
+    if (/\bfile\b/.test(q)) return false;
     if ((m = q.match(/^play (.+)/))) {
       launch(m[1] + ' on YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1]));
     } else if ((m = q.match(/^search (?:for )?(.+)/))) {
@@ -1776,6 +1778,91 @@ Copy the URL ending in /exec. JARVIS asks for the URL and password the first tim
       compose(m[1], m[2] && (/^(doc|sheet|slide)/.test(m[2]) ? m[2].replace(/s?$/, 's') : m[2]));
     } else {
       return previous(query);
+    }
+  };
+})();
+</script>
+
+<button id="installBtn" class="solid-btn" hidden style="position:fixed;top:18px;left:18px;z-index:1000">INSTALL APP</button>
+<script>
+(() => {
+  const btn = document.getElementById('installBtn');
+  let p = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); p = e; btn.hidden = false; });
+  btn.onclick = async () => { if (!p) return; p.prompt(); await p.userChoice; p = null; btn.hidden = true; };
+  addEventListener('appinstalled', () => btn.hidden = true);
+})();
+</script>
+<!-- JARVIS brain: paste just above the LAST </body>, below your other add-ons -->
+<script>
+(() => {
+  const base = processVoiceQuery;
+  let dictating = false, alarm = null;
+  const timers = [];
+
+  const PROMPT = `You route voice commands (English, Tamil or mixed, with speech errors).
+Reply with ONLY JSON: {"action":"...","value":"...","seconds":0,"say":"..."}
+Actions:
+timer: seconds = duration, value = short label
+cancel_timer: stop timers or the alarm
+open: value = website or app name
+play: value = what to play
+search: value = search words
+file: value = file name on the computer
+write: value = what to write. For festival or event preparation, value = "a preparation checklist for ..."; add " in docs" or " in sheets" only if asked
+save: value = docs, sheets or slides
+dictate: user wants to dictate a note
+chat: anything else; say = a short answer without markdown`;
+
+  function stopAll() {
+    timers.splice(0).forEach(clearTimeout);
+    clearInterval(alarm);
+    alarm = null;
+  }
+
+  function startTimer(seconds, label) {
+    timers.push(setTimeout(() => {
+      clearInterval(alarm);
+      let n = 0;
+      alarm = setInterval(() => {
+        playIncomingChime();
+        if (++n >= 15) { clearInterval(alarm); alarm = null; }
+      }, 1500);
+      speak('Sir, your ' + (label || 'timer') + ' is done. Say stop.');
+    }, seconds * 1000));
+    speak('Timer set for ' + seconds + ' seconds.');
+  }
+
+  processVoiceQuery = async function (query) {
+    if (awaitingReadConfirmation) return base(query);
+    const q = query.trim();
+    if (dictating) {
+      if (/stop writing/i.test(q)) { dictating = false; return base('stop writing'); }
+      return base(q);
+    }
+    if (alarm && /\bstop\b/i.test(q)) { stopAll(); return speak('Alarm stopped.'); }
+    if (!apiKey) return base(q);
+
+    setSystemState('thinking');
+    try {
+      const reply = await askGroq(PROMPT, q);
+      const c = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1));
+      const v = String(c.value || '');
+      switch (c.action) {
+        case 'timer':
+          return Number(c.seconds) > 0 ? startTimer(Number(c.seconds), v) : speak('For how long, sir?');
+        case 'cancel_timer': stopAll(); return speak('Timers cancelled.');
+        case 'open': return base('open ' + v);
+        case 'play': return base('play ' + v);
+        case 'search': return base('search ' + v);
+        case 'file': return base('open file ' + v);
+        case 'write': return base('write ' + v);
+        case 'save': return base('save to ' + v);
+        case 'dictate': dictating = true; return base('start writing');
+        default: return speak(c.say || 'Could you say that again, sir?');
+      }
+    } catch (e) {
+      speak('I had trouble with that. ' + e.message);
     }
   };
 })();
